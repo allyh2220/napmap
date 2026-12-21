@@ -1,0 +1,46 @@
+<svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="checks" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fdf6de"/><path d="M0 0h20v20H0zM20 20h20v20H20z" fill="#aacba5"/></pattern>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle r="1.2" cx="3" cy="3" fill="#103f32" opacity=".28"/></pattern>
+ <path id="spark" d="M0 -23Q2 0 19 0Q1 3 0 23Q-3 2 -19 0Q-1 -2 0 -23"/>
+</defs>
+<path d="M0 185Q88 146 239 180T520 149V280H0" fill="url(#checks)"/>
+<path d="M321 169V88a82 82 0 0 1 164 0v81Z" fill="#ffdf9b"/>
+<circle cx="434" cy="80" r="36" fill="#ff702f"/>
+<path d="M321 94q45-56 100 6t64 7v62H321" fill="#a9cb9c"/>
+<path d="M321 97h164M404 4v154" stroke="#104735" stroke-width="7"/>
+<g fill="#fff6d9"><use href="#spark" x="54" y="55"/><use href="#spark" x="294" y="38" transform="translate(147 19) scale(.5)"/></g>
+<ellipse cx="260" cy="248" rx="225" ry="19" fill="#143d30"/>
+<g stroke="#103e31" stroke-width="5" stroke-linejoin="round">
+<rect x="82" y="91" width="354" height="139" rx="45" fill="#ff7336"/>
+<path d="M259 94v84" fill="none"/>
+<path d="M84 207H434V236H84Z" fill="#ce4d20"/>
+<rect x="90" y="176" width="340" height="47" rx="23" fill="#ff9659"/>
+<path d="M100 172q0-40-37-36t-29 49l10 38q4 14 25 14h31Z" fill="#ff7336"/>
+<path d="M410 175q0-46 39-39t29 49l-10 38q-4 14-25 14h-33Z" fill="#ff7336"/>
+<path d="M198 174C192 94 243 68 301 81C348 92 375 129 375 166C375 193 231 191 198 174Z" fill="#fff6db"/>
+<path d="M266 82q-3 26 18 37q-4-21 7-38M310 86q-2 26 21 42q-5-21 2-30" stroke="none" fill="#ff7435"/>
+<path d="M120 137l4-60q0-6 7-2l32 22q15-4 38 1l33-24q7-5 7 5l2 57c10 44-27 54-64 54s-70-9-59-53Z" fill="#fff7df"/>
+<path d="M139 142q9 12 20 0m44 0q9 12 20 0m-46 10h8l-4 4z" stroke-linecap="round" fill="none"/>
+<path d="M129 153l-22-5m22 13-23 3m126-11 23-6m-23 14 22 3" stroke-width="3"/>
+<path d="M132 174c-30 0-22 39 5 29q17-9 9-22m72-7c30 0 22 39-5 29q-17-9-9-22" fill="#fff7df"/>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+ #tail { transform-origin: 366px 150px; animation: twitch 5s ease-in-out infinite; }
+ @keyframes twitch {
+  0%, 15%, 58%, 100% { transform: rotate(0deg); }
+  26% { transform: rotate(-12deg); }
+  35% { transform: rotate(5deg); }
+  43% { transform: rotate(-7deg); }
+  51% { transform: rotate(2deg); }
+ }
+}
+</style>
+<g id="tail">
+<path d="M366 150q36 12 4 51t21 35" stroke-width="30" fill="none" stroke-linecap="round"/>
+<path d="M366 150q36 12 4 51t21 35" stroke="#fff6db" stroke-width="20" fill="none" stroke-linecap="round"/>
+</g>
+</g>
+<path fill="url(#dots)" d="M43 165Q51 226 98 211V234H60Z M413 218Q455 218 464 174L451 233H413Z"/>
+<g stroke="#ff9256" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"><path d="M165 71l17-4-12 20 17-4M187 41l22-5-15 26 22-5M215 14l30-6-22 34 31-7"/></g>
+</svg>

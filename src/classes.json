@@ -1,0 +1,84 @@
+[
+  {
+    "room": "5152",
+    "title": "設計研究方法",
+    "code": "PA-001",
+    "day": 1,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Design Research Methods"
+  },
+  {
+    "room": "5152",
+    "title": "文化研究",
+    "code": "PA-002",
+    "day": 2,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Cultural Studies"
+  },
+  {
+    "room": "5118",
+    "title": "創意商品設計",
+    "code": "PA-003",
+    "day": 2,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Creative Product Design"
+  },
+  {
+    "room": "5153",
+    "title": "創意產業研析（一）",
+    "code": "PA-006",
+    "possibleRoom": "5118",
+    "day": 3,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Creative Industries Studies (I)"
+  },
+  {
+    "room": "5118",
+    "title": "創意產業體驗（一）",
+    "code": "PA-007",
+    "day": 3,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Creative Industries Experience (I)"
+  },
+  {
+    "room": "5152",
+    "title": "創意設計管理",
+    "code": "PA-008",
+    "day": 3,
+    "start": 850,
+    "end": 1030,
+    "titleEn": "Managing Creative Enterprises"
+  },
+  {
+    "room": "5152",
+    "title": "創意服務設計",
+    "code": "PA-009",
+    "day": 4,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Creative Service Design"
+  },
+  {
+    "room": "5152",
+    "title": "批判運算與社會創新",
+    "code": "PA-010",
+    "day": 4,
+    "start": 850,
+    "end": 1030,
+    "titleEn": "Critical Computing and Social Innovation"
+  },
+  {
+    "room": "5153",
+    "title": "互動設計研究",
+    "code": "PA-011",
+    "day": 5,
+    "start": 540,
+    "end": 720,
+    "titleEn": "Interaction Design Research"
+  }
+]

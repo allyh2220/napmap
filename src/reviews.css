@@ -1,0 +1,85 @@
+button.rating {
+  font-size: 13px;
+  padding: 7px 5px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.reviews {
+  margin-top: 12px;
+}
+.reviews h3 {
+  margin: 0 0 10px;
+}
+.reviewHeading,
+.reviewSummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 0;
+  font-weight: 700;
+}
+.reviewHeading small,
+.reviewSummary small {
+  margin-left: auto;
+  font-size: 12px;
+}
+.reviewSummary {
+  font-size: 20px;
+  color: #a44612;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 12px;
+}
+.compose {
+  width: 100%;
+  margin: 12px 0;
+}
+.reviews .tabs {
+  margin: 12px 0;
+}
+.reviews .tabs button {
+  flex: 1;
+}
+.reviewItem {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.reviewItem small {
+  display: block;
+  font-size: 12px;
+}
+.reviewItem b {
+  color: #a44612;
+  margin-top: 6px;
+}
+.reviewItem p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.helpful {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.helpful svg {
+  width: 15px;
+}
+.helpful[aria-pressed="true"] {
+  background: var(--mint);
+  border-color: var(--green);
+}
+.reviewStars {
+  display: flex;
+}
+.reviewStars button {
+  color: #c15517;
+  padding: 10px;
+}
+.reviewStars svg {
+  width: 25px;
+  height: 25px;
+}
