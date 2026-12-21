@@ -6,8 +6,8 @@
 
 ## 明天一起做一次
 
-1. 接受 GitHub 專案邀請。安裝 [Node.js LTS](https://nodejs.org/)、[GitHub Desktop](https://desktop.github.com/) 和 [VS Code](https://code.visualstudio.com/)。在 GitHub Desktop 登入接受邀請的帳號。
-2. 在 GitHub 專案按 **Code → Open with GitHub Desktop → Clone**，選電腦上的存放位置。只想試跑也可以選 **Code → Download ZIP** 並解壓縮。要交回修改請用 Clone，ZIP 沒有 Git 歷史。
+1. 公開專案可直接下載。要推送分支到這個專案，請先接受組長的協作者邀請。安裝 [Node.js LTS](https://nodejs.org/)、[GitHub Desktop](https://desktop.github.com/) 和 [VS Code](https://code.visualstudio.com/)。在 GitHub Desktop 登入接受邀請的帳號。
+2. 在 [GitHub 專案](https://github.com/allyh2220/napmap) 按 **Code → Open with GitHub Desktop → Clone**，選電腦上的存放位置。只想試跑也可以選 **Code → Download ZIP** 並解壓縮。要交回修改請用 Clone，ZIP 沒有 Git 歷史。
 3. 用 VS Code 開啟有 package.json 的資料夾，從 Terminal → New Terminal 開終端機，依序執行以下兩行。首次安裝需要網路。
 
 ```sh
