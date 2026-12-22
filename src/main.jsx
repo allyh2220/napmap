@@ -1,14 +1,9 @@
 import { bookings, dayNumber, dayString } from "./events";
-import QuickPicks from "./QuickPicks";
 import { gardenReminder } from "./SafetyAlert";
 import { reviewData, Reviews } from "./Reviews";
-import Matches from "./Matches";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Map,
-  Sparkles,
-  ChartColumn,
   Languages,
   UserRound,
   Clock3,
@@ -22,27 +17,14 @@ import InteractiveMap from "./InteractiveMap";
 import SpaceCard from "./SpaceCard";
 import ReportForm from "./ReportForm";
 import RestTimer from "./RestTimer";
-import { repository, allowed, rank, personalize } from "./model";
+import { repository, allowed } from "./model";
 import "./style.css";
 import "./studio.css";
 import { schedule, clock, days, notice } from "./schedule";
-import Welcome from "./Welcome";
-import { ArrowLeft } from "lucide-react";
 import { updateVisit, interval } from "./visit.js";
 import { CountForm, Survey } from "./Visit.jsx";
 function App() {
-  const [other, setOther] = useState(false);
   const [last, left] = useState(null);
-  function find(elsewhere) {
-    setOther(elsewhere);
-    open("find");
-  }
-  const [step, go] = useState(-1);
-  const enter = (f) => {
-    level(f);
-    pick(null);
-    go(2);
-  };
   const [data, set] = useState(repository.load),
     [en, lang] = useState(false),
     [role, user] = useState("icid"),
@@ -51,9 +33,7 @@ function App() {
     [sim, simulate] = useState(null),
     [now, tick] = useState(Date.now()),
     [modal, open] = useState(""),
-    [timer, time] = useState(null),
-    [result, show] = useState(null),
-    [busy, wait] = useState(false);
+    [timer, time] = useState(null);
   const t = (a, b) => (en ? b : a);
   useEffect(() => {
     const i = setInterval(() => tick(Date.now()), 1000);
@@ -104,8 +84,8 @@ function App() {
     else open("count");
   }
   useEffect(() => {
-    if (due && !modal && step === 2) open("reminder");
-  }, [due, modal, step]);
+    if (due && !modal) open("reminder");
+  }, [due, modal]);
   const close = () => {
     if (modal === "reviews") return open("detail");
     if (modal === "reminder" && current)
@@ -114,7 +94,6 @@ function App() {
         visit: { ...data.visit, remind: Date.now() + interval },
       });
     open("");
-    show(null);
   };
   useEffect(() => {
     document.documentElement.lang = t("zh-TW", "en");
@@ -128,13 +107,8 @@ function App() {
       return () => clearTimeout(task);
     }
   }, [timer]);
-  function choose(room) {
-    enter(room.floor);
-    select(room.id);
-  }
   function select(i) {
     pick(i);
-    show(null);
     open("detail");
   }
   function save({ reviewIn, rows, next, remaining, blocked, ...a }, r) {
@@ -150,38 +124,6 @@ function App() {
     close();
     select(a.id);
   }
-  async function recommend(e) {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(e.target)),
-      p = {
-        minutes: +d.minutes,
-        env: d.env,
-        private: !!d.private,
-        need: d.need,
-        floor: step === 2 ? floor : null,
-      };
-    const pool = list.filter(
-      (a) => !d.destination || a.floor === Number(d.destination),
-    );
-    const sorted = rank(pool, h, p);
-    const options = sorted.length ? sorted : rank(pool, h, p, true);
-    wait(true);
-    const ai =
-      d.ai && sorted.length
-        ? await personalize(sorted, p).catch(() => null)
-        : null;
-    wait(false);
-    e.target.closest("dialog")?.scrollTo(0, 0);
-    show({
-      rooms: (ai
-        ? [ai, ...sorted.filter((a) => a.id !== ai.id)]
-        : options
-      ).slice(0, 3),
-      p,
-      ai: !!ai,
-      fallback: d.ai && !ai,
-    });
-  }
   const review = s ? reviewData(data, s, t) : null;
   const vote = (key) =>
     change({ ...data, likes: { ...data.likes, [key]: !data.likes?.[key] } });
@@ -190,11 +132,6 @@ function App() {
     count: t("已確認在場", "Checked in"),
     survey: t("分享休息體驗", "Rate your visit"),
     reminder: t("你還在現場嗎？", "Still here?"),
-    find:
-      step === 1 && other
-        ? t("其他位置", "Somewhere else")
-        : t("個人化推薦", "Find my spot"),
-    stats: t("使用統計", "Usage stats"),
     add: t("新增空間", "Add space") + " · " + place(floor),
     timer: t("休息計時器", "Rest timer"),
     report: t("回報狀況", "Report") + " · " + t(...s.name),
@@ -208,9 +145,8 @@ function App() {
             className="brand"
             aria-label={t("napmap 回到首頁", "napmap home")}
             onClick={() => {
-              go(-1);
+              open("");
               pick(null);
-              window.scrollTo(0, 0);
             }}
           >
             <svg aria-hidden="true" viewBox="0 0 48 44">
@@ -237,244 +173,228 @@ function App() {
             </svg>
             napmap
           </button>
-          {step === 2 && (
-            <nav>
-              <button className={!modal ? "current" : ""} onClick={close}>
-                <Map />
-                {t("探索地圖", "Explore")}
-              </button>
-              <button onClick={() => open("find")}>
-                <Sparkles />
-                {t("智慧推薦", "For you")}
-              </button>
-              <button onClick={() => open("stats")}>
-                <ChartColumn />
-                {t("使用統計", "Stats")}
-              </button>
-            </nav>
-          )}
           <div className="tools">
             <button onClick={() => lang(!en)}>
               <Languages />
               {t("EN", "繁中")}
             </button>
-            {step === 2 && (
-              <label>
-                <UserRound />
-                <select
-                  aria-label="Role"
-                  value={role}
-                  onChange={(e) => {
-                    user(e.target.value);
-                    if (floor === 6 && e.target.value === "other") level(5);
-                    pick(null);
-                  }}
-                >
-                  <option value="icid">
-                    {t("創產所學生", "ICID student")}
-                  </option>
-                  <option value="other">{t("外系學生", "Other dept.")}</option>
-                </select>
-              </label>
-            )}
+            <label>
+              <UserRound />
+              <select
+                aria-label="Role"
+                value={role}
+                onChange={(e) => {
+                  user(e.target.value);
+                  if (floor === 6 && e.target.value === "other") level(5);
+                  pick(null);
+                }}
+              >
+                <option value="icid">{t("創產所學生", "ICID student")}</option>
+                <option value="other">{t("外系學生", "Other dept.")}</option>
+              </select>
+            </label>
           </div>
         </div>
       </header>
-      {step !== 2 ? (
-        <Welcome find={find} {...{ step, go, t, role, user, list, enter }} />
-      ) : (
-        <main className="wrap explorer">
-          {current && (
-            <div className="visitbar live">
-              <b>
-                {active ? t(...current.name) : t("其他地點", "Other space")} ·{" "}
-                {t("在場中", "Here")}
-              </b>
-              <button onClick={() => act("confirm")}>
-                {t("我還在現場", "Still here")}
-              </button>
-              <button onClick={() => act("leave")}>
-                {t("我已離開", "Check out")}
-              </button>
-            </div>
-          )}
-          {active?.blocked && <aside role="alert">{notice(active, t)}</aside>}
-          {timer &&
-            notice(
-              list.find((a) => a.id === timer.id),
-              t,
-            ) && (
-              <aside role="alert">
-                {notice(
-                  list.find((a) => a.id === timer.id),
-                  t,
-                )}
-              </aside>
-            )}
-          <div className="flex intro">
-            <div>
-              <button className="back" onClick={() => go(1)}>
-                <ArrowLeft />
-                {t("重新選擇位置", "Change location")}
-              </button>
-              <h1>{place(floor)}</h1>
-              <small>
-                {t("國立成功大學", "NCKU")}　·　
-                {t(
-                  "115-1 部分課表 · 空位與環境為模擬資料",
-                  "115-1 partial schedule · Simulated conditions",
-                )}
-              </small>
-            </div>
-            <div className="tools">
-              {timer && (
-                <button onClick={() => open("timer")}>
-                  <Timer />
-                  {timer.done ? t("時間到！", "Done!") : t("計時中", "Running")}
-                </button>
+      <main className="wrap explorer">
+        {current && (
+          <div className="visitbar live">
+            <b>
+              {active ? t(...current.name) : t("其他地點", "Other space")} ·{" "}
+              {t("在場中", "Here")}
+            </b>
+            <button onClick={() => act("confirm")}>
+              {t("我還在現場", "Still here")}
+            </button>
+            <button onClick={() => act("leave")}>
+              {t("我已離開", "Check out")}
+            </button>
+          </div>
+        )}
+        {active?.blocked && <aside role="alert">{notice(active, t)}</aside>}
+        {timer &&
+          notice(
+            list.find((a) => a.id === timer.id),
+            t,
+          ) && (
+            <aside role="alert">
+              {notice(
+                list.find((a) => a.id === timer.id),
+                t,
               )}
-              <div className="campus-clock">
-                <Clock3 />
-                {sim ? t("模擬", "Demo") : t("台灣時間", "Taiwan")}
-                <select
-                  aria-label="Day"
-                  value={day}
-                  onChange={(e) =>
-                    simulate({
-                      dateIndex: dateIndex + Number(e.target.value) - day,
-                      minute,
-                      at: Date.now(),
-                    })
-                  }
-                >
-                  {days(t).map((d, i) => (
-                    <option key={i} value={i}>
-                      {t("週", "")}
-                      {d}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="time"
-                  aria-label="Time"
-                  value={clock(minute)}
-                  onChange={(e) => {
-                    if (e.target.value)
+            </aside>
+          )}
+        <div className="flex intro">
+          <div>
+            <h1>{place(floor)}</h1>
+            <small>
+              {t("國立成功大學", "NCKU")}　·　
+              {t(
+                "115-1 部分課表 · 空位與環境為模擬資料",
+                "115-1 partial schedule · Simulated conditions",
+              )}
+            </small>
+          </div>
+          <div className="tools">
+            {timer && (
+              <button onClick={() => open("timer")}>
+                <Timer />
+                {timer.done ? t("時間到！", "Done!") : t("計時中", "Running")}
+              </button>
+            )}
+            <details className="map-options">
+              <summary>{t("地圖選項", "Map options")}</summary>
+              <div className="map-options-panel">
+                <div className="campus-clock">
+                  <Clock3 />
+                  {sim ? t("模擬", "Demo") : t("台灣時間", "Taiwan")}
+                  <select
+                    aria-label="Day"
+                    value={day}
+                    onChange={(e) =>
                       simulate({
-                        dateIndex,
-                        minute: e.target.valueAsNumber / 60000,
-                        at: Date.now(),
-                      });
-                  }}
-                />
-                {sim && (
-                  <button
-                    className="sync"
-                    onClick={() => {
-                      tick(Date.now());
-                      simulate(null);
-                    }}
-                  >
-                    {t("回到現在", "Now")}
-                  </button>
-                )}
-              </div>
-              {(floor === 5 || floor === 6) && (
-                <input
-                  className="mapDate"
-                  aria-label="Date"
-                  type="date"
-                  value={date}
-                  onChange={(e) => {
-                    if (e.target.value)
-                      simulate({
-                        dateIndex: dayNumber(e.target.value),
+                        dateIndex: dateIndex + Number(e.target.value) - day,
                         minute,
                         at: Date.now(),
-                      });
-                  }}
-                />
-              )}
-              <button className="primary" onClick={() => open("add")}>
-                <Plus />
-                {t("新增空間", "Add space")}
-              </button>
-            </div>
-          </div>
-          {gardenReminder(floor, h, t) && (
-            <div className="night">{gardenReminder(floor, h, t)}</div>
-          )}
-          <div className="layout">
-            <section className="map">
-              <div className="flex bar">
-                <b>
-                  {floor ? <Building2 /> : <Trees />}
-                  {floor ? t("規劃設計大樓", "Planning & Design") : place(0)}
-                </b>
-                <div className="tabs">
-                  {[1, 5, 6, 0]
-                    .filter((f) => list.some((a) => a.floor === f))
-                    .map((f) => (
-                      <button
-                        key={f}
-                        className={floor === f ? "chosen" : ""}
-                        onClick={() => {
-                          level(f);
-                          pick(null);
-                        }}
-                      >
-                        {f ? f + "F" : t("榕園", "Garden")}
-                      </button>
+                      })
+                    }
+                  >
+                    {days(t).map((d, i) => (
+                      <option key={i} value={i}>
+                        {t("週", "")}
+                        {d}
+                      </option>
                     ))}
+                  </select>
+                  <input
+                    type="time"
+                    aria-label="Time"
+                    value={clock(minute)}
+                    onChange={(e) => {
+                      if (e.target.value)
+                        simulate({
+                          dateIndex,
+                          minute: e.target.valueAsNumber / 60000,
+                          at: Date.now(),
+                        });
+                    }}
+                  />
+                  {sim && (
+                    <button
+                      className="sync"
+                      onClick={() => {
+                        tick(Date.now());
+                        simulate(null);
+                      }}
+                    >
+                      {t("回到現在", "Now")}
+                    </button>
+                  )}
                 </div>
+                {(floor === 5 || floor === 6) && (
+                  <input
+                    className="mapDate"
+                    aria-label="Date"
+                    type="date"
+                    value={date}
+                    onChange={(e) => {
+                      if (e.target.value)
+                        simulate({
+                          dateIndex: dayNumber(e.target.value),
+                          minute,
+                          at: Date.now(),
+                        });
+                    }}
+                  />
+                )}
+                <button className="primary" onClick={() => open("add")}>
+                  <Plus />
+                  {t("新增空間", "Add space")}
+                </button>
               </div>
-              {floor > 2 && (
-                <div className="hint">
-                  {floor === 6
-                    ? t(
-                        "灰色為辦公與會議空間，請點選綠色區域內的 6.5F 標記。",
-                        "Gray rooms are for staff and meetings. Select the 6.5F pin in the green area.",
-                      )
-                    : t(
-                        "創產所常用樓層 · 休息與寫作業｜平面示意",
-                        "ICID · Rest & study · Schematic",
-                      )}
-                </div>
-              )}
-              <InteractiveMap
-                key={floor}
-                spaces={spots}
-                selected={id}
-                onSelect={select}
-                {...{ floor, h, t }}
-              />
-              <footer>
-                {[
-                  t("待確認", "Unknown"),
-                  t("有空位", "Available"),
-                  t("少量空位", "Few left"),
-                  t("客滿 / 未開放", "Full / closed"),
-                  t("課程／活動", "Class / event"),
-                ].map((a, i) => (
-                  <b key={a}>
-                    <u
-                      className={["pending", "", "low", "full", "reserved"][i]}
-                    />
-                    {a}
-                  </b>
-                ))}
-              </footer>
-            </section>
+            </details>
           </div>
-        </main>
-      )}
+        </div>
+        {gardenReminder(floor, h, t) && (
+          <div className="night">{gardenReminder(floor, h, t)}</div>
+        )}
+        <div className="layout">
+          <section className="map">
+            <div className="flex bar">
+              <b>
+                {floor ? <Building2 /> : <Trees />}
+                {floor ? t("規劃設計大樓", "Planning & Design") : place(0)}
+              </b>
+              <div className="tabs">
+                {[1, 5, 6, 0]
+                  .filter((f) => list.some((a) => a.floor === f))
+                  .map((f) => (
+                    <button
+                      key={f}
+                      className={floor === f ? "chosen" : ""}
+                      onClick={() => {
+                        level(f);
+                        pick(null);
+                      }}
+                    >
+                      {f ? f + "F" : t("榕園", "Garden")}
+                    </button>
+                  ))}
+              </div>
+            </div>
+            {floor > 2 && (
+              <div className="hint">
+                {floor === 6
+                  ? t(
+                      "灰色為辦公與會議空間，請點選綠色區域內的 6.5F 標記。",
+                      "Gray rooms are for staff and meetings. Select the 6.5F pin in the green area.",
+                    )
+                  : t(
+                      "創產所常用樓層 · 休息與寫作業｜平面示意",
+                      "ICID · Rest & study · Schematic",
+                    )}
+              </div>
+            )}
+            <InteractiveMap
+              key={floor}
+              spaces={spots}
+              selected={id}
+              onSelect={select}
+              {...{ floor, h, t }}
+            />
+            <footer>
+              {[
+                t("待確認", "Unknown"),
+                t("有空位", "Available"),
+                t("少量空位", "Few left"),
+                t("客滿 / 未開放", "Full / closed"),
+                t("課程／活動", "Class / event"),
+              ].map((a, i) => (
+                <b key={a}>
+                  <u
+                    className={["pending", "", "low", "full", "reserved"][i]}
+                  />
+                  {a}
+                </b>
+              ))}
+              <b className="walker-key">
+                <svg className="walker" viewBox="0 0 16 22" aria-hidden="true">
+                  <circle cx="8" cy="4" r="3" />
+                  <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
+                </svg>
+                {t("小人代表估計在場人數", "Walkers show estimated users")}
+              </b>
+            </footer>
+          </section>
+        </div>
+      </main>
       {modal && (
         <dialog
           key={modal}
           className={modal === "detail" ? "detail" : ""}
           aria-label={modal === "detail" ? t(...s.name) : titles[modal]}
           onClick={(e) => {
-            if (!busy && e.target === e.currentTarget) {
+            if (e.target === e.currentTarget) {
               const b = e.target.getBoundingClientRect();
               if (
                 e.clientX < b.left ||
@@ -493,7 +413,7 @@ function App() {
           }}
           onCancel={(e) => {
             e.preventDefault();
-            if (!busy) close();
+            close();
           }}
         >
           <div className="flex">
@@ -502,7 +422,7 @@ function App() {
             ) : (
               <h2>{titles[modal]}</h2>
             )}
-            <button disabled={busy} onClick={close} aria-label="Close">
+            <button onClick={close} aria-label="Close">
               <X />
             </button>
           </div>
@@ -606,130 +526,6 @@ function App() {
                   if (!m) close();
                 }}
               />
-            </>
-          )}
-          {modal === "stats" && (
-            <>
-              <p>
-                {t(
-                  "本機模擬紀錄 · 計時啟動次數 / 回報數",
-                  "Local demo · Timer starts / Reports",
-                )}
-              </p>
-              {list.map((a) => (
-                <div className="line" key={a.id}>
-                  {t(...a.name)}
-                  <strong>
-                    {[data.sessions, data.reports]
-                      .map((arr) => arr.filter((r) => r.id === a.id).length)
-                      .join(" / ")}
-                  </strong>
-                </div>
-              ))}
-            </>
-          )}
-          {modal === "find" && (
-            <>
-              {result && (
-                <Matches
-                  {...{ result, t, place }}
-                  choose={choose}
-                  back={() => show(null)}
-                />
-              )}
-              <form
-                style={result ? { display: "none" } : undefined}
-                inert={busy}
-                onSubmit={recommend}
-                onChange={() => show(null)}
-              >
-                {!result && <QuickPicks {...{ list, h, t, choose }} />}
-                <b>{t("自訂需求", "Custom preferences")}</b>
-                {step === 1 && other && (
-                  <small>
-                    {t(
-                      "不必提供目前位置，可從所有已收錄地點中推薦。",
-                      "No location needed. Browse all mapped destinations.",
-                    )}
-                  </small>
-                )}
-                <label>
-                  {t("想去的地點", "Destination")}
-                  <select
-                    name="destination"
-                    defaultValue={step === 2 ? floor : ""}
-                    onChange={(e) => {
-                      if (e.target.value !== "")
-                        e.target.form.elements.env.value = "";
-                    }}
-                  >
-                    <option value="">{t("都可以", "Any")}</option>
-                    {[1, 5, 6, 0]
-                      .filter((f) => list.some((a) => a.floor === f))
-                      .map((f) => (
-                        <option key={f} value={f}>
-                          {place(f)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label>
-                  {t("可用時間（分鐘）", "Minutes available")}
-                  <input
-                    type="number"
-                    min="1"
-                    max="120"
-                    name="minutes"
-                    required
-                    defaultValue="15"
-                  />
-                </label>
-                <label>
-                  {t("環境", "Environment")}
-                  <select
-                    name="env"
-                    onChange={(e) => {
-                      const dest = e.target.form.elements.destination;
-                      if (e.target.value === "out") dest.value = "0";
-                      else if (e.target.value === "in" && dest.value === "0")
-                        dest.value = "";
-                    }}
-                  >
-                    <option value="">{t("不限", "Any")}</option>
-                    <option value="in">{t("室內", "Indoor")}</option>
-                    <option value="out">{t("戶外", "Outdoor")}</option>
-                  </select>
-                </label>
-                <label>
-                  {t("休息需求", "Rest preference")}
-                  <select name="need" defaultValue="nap">
-                    <option value="study">{t("寫作業", "Study")}</option>
-                    <option value="nap">{t("安靜小睡", "Quiet nap")}</option>
-                    <option value="cool">{t("涼爽放鬆", "Cool down")}</option>
-                    <option value="rest">{t("短暫歇腳", "Short break")}</option>
-                  </select>
-                </label>
-                <label className="check">
-                  <input type="checkbox" name="private" />
-                  {t("重視隱私", "Prefer privacy")}
-                </label>
-                <label className="check">
-                  <input type="checkbox" name="ai" />
-                  {t(
-                    "使用 OpenAI（需啟動後端）",
-                    "Use OpenAI (requires backend)",
-                  )}
-                </label>
-                <button className="primary" disabled={busy}>
-                  <Sparkles />
-                  {busy ? "…" : t("尋找休憩空間", "Find a space")}
-                </button>
-                {step === 1 && (
-                  <button type="button" onClick={close}>
-                    {t("自己選地圖", "Choose a map")}
-                  </button>
-                )}
-              </form>
             </>
           )}
         </dialog>
