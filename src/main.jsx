@@ -23,7 +23,9 @@ import "./studio.css";
 import { schedule, clock, days, notice } from "./schedule";
 import { updateVisit, interval } from "./visit.js";
 import { CountForm, Survey } from "./Visit.jsx";
+import Welcome from "./Welcome";
 function App() {
+  const [home, showHome] = useState(false);
   const [last, left] = useState(null);
   const [data, set] = useState(repository.load),
     [en, lang] = useState(false),
@@ -146,7 +148,8 @@ function App() {
             aria-label={t("napmap 回到首頁", "napmap home")}
             onClick={() => {
               open("");
-              pick(null);
+              showHome(true);
+              window.scrollTo(0, 0);
             }}
           >
             <svg aria-hidden="true" viewBox="0 0 48 44">
@@ -178,7 +181,7 @@ function App() {
               <Languages />
               {t("EN", "繁中")}
             </button>
-            <label>
+            {!home && <label>
               <UserRound />
               <select
                 aria-label="Role"
@@ -192,10 +195,16 @@ function App() {
                 <option value="icid">{t("創產所學生", "ICID student")}</option>
                 <option value="other">{t("外系學生", "Other dept.")}</option>
               </select>
-            </label>
+            </label>}
           </div>
         </div>
       </header>
+      {home ? (
+        <Welcome step={-1} t={t} role={role} go={() => {
+          showHome(false);
+          window.scrollTo(0, 0);
+        }} />
+      ) : (
       <main className="wrap explorer">
         {current && (
           <div className="visitbar live">
@@ -388,6 +397,7 @@ function App() {
           </section>
         </div>
       </main>
+      )}
       {modal && (
         <dialog
           key={modal}
