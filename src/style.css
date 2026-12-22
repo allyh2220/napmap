@@ -165,7 +165,7 @@ small {
 }
 .layout {
   display: grid;
-  grid-template-columns: 1fr 32%;
+  grid-template-columns: 1fr;
   gap: var(--gap);
   align-items: start;
   margin-bottom: 40px;
@@ -229,6 +229,51 @@ dialog {
 .pin b,
 .zoom {
   box-shadow: 0 3px 9px #34463830;
+}
+.walkers {
+  position: absolute;
+  top: -17px;
+  right: -11px;
+  z-index: 2;
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+  animation: wander 1.8s ease-in-out infinite alternate;
+}
+.walker {
+  width: 14px;
+  height: 20px;
+  color: #ff7636;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  animation: walk 0.62s ease-in-out infinite alternate;
+  animation-delay: var(--walker-delay, 0s);
+}
+.walkers .walker:nth-child(2) {
+  color: #397c9b;
+}
+.walkers .walker:nth-child(3) {
+  color: #9a6bba;
+}
+@keyframes walk {
+  to {
+    transform: translateY(-2px) rotate(5deg);
+  }
+}
+@keyframes wander {
+  to {
+    transform: translateX(5px);
+  }
+}
+.walker-key {
+  gap: 5px;
+}
+.walker-key .walker {
+  animation: none;
 }
 .pin i {
   background: var(--dot);
@@ -402,7 +447,7 @@ input[type="checkbox"] {
     width: 96%;
   }
   .layout {
-    grid-template-columns: 1fr 325px;
+    grid-template-columns: 1fr;
     gap: 14px;
   }
   article {
@@ -417,6 +462,12 @@ input[type="checkbox"] {
   }
   .brand {
     font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .walkers {
+    animation: none;
   }
 }
 @media (max-width: 800px) {
@@ -555,6 +606,35 @@ footer {
   }
   .tabs {
     margin: auto;
+  }
+  .map-options {
+    position: relative;
+  }
+  .map-options summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 11px 15px;
+    border-radius: 12px;
+    background: #e8efe7;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .map-options summary::-webkit-details-marker {
+    display: none;
+  }
+  .map-options-panel {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    justify-items: end;
+    gap: 8px;
+    padding: 12px;
+    background: #fffef8;
+    border: 1px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--ink);
   }
   .pin b {
     max-width: 110%;

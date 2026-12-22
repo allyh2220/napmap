@@ -79,6 +79,13 @@ export default function InteractiveMap({
                   : [Armchair, Users, BookOpen, Armchair][
                       Number(s.id.slice(-1)) - 1
                     ] || Armchair;
+            const occupied =
+              s.people ??
+              (s.seats != null && s.free != null
+                ? Math.max(0, s.seats - s.free)
+                : null);
+            const walkers =
+              occupied == null ? 0 : Math.min(3, Math.ceil(occupied / 2));
             return (
               <button
                 key={s.id}
@@ -96,8 +103,28 @@ export default function InteractiveMap({
                   (selected === s.id ? " active" : "")
                 }
                 style={{ left: s.x + "%", top: s.y + "%" }}
+                aria-label={`${t(...s.name)} · ${
+                  occupied == null
+                    ? t("人數待確認", "occupancy unverified")
+                    : occupied + " " + t("人", "people")
+                }`}
                 onClick={() => onSelect(s.id)}
               >
+                {walkers > 0 && (
+                  <span className="walkers" aria-hidden="true">
+                    {Array.from({ length: walkers }, (_, i) => (
+                      <svg
+                        key={i}
+                        className="walker"
+                        viewBox="0 0 16 22"
+                        style={{ "--walker-delay": `${i * -0.22}s` }}
+                      >
+                        <circle cx="8" cy="4" r="3" />
+                        <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
+                      </svg>
+                    ))}
+                  </span>
+                )}
                 <i>
                   <Icon size={21} />
                 </i>
