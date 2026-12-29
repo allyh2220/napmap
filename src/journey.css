@@ -1,0 +1,276 @@
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+header .wrap.flex {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  padding: 9px 0;
+  min-height: 0;
+}
+header .brand {
+  justify-self: start;
+}
+.navActions {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+}
+.navActions button {
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.navActions button:last-child,
+.running,
+.pref,
+.toCampus {
+  background: var(--mint);
+}
+.running {
+  font-variant-numeric: tabular-nums;
+  padding: 8px 12px;
+}
+.atlas {
+  width: min(94%, 980px);
+  margin: 4vh auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  background: #fffdf4;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 5px 6px var(--ink);
+  overflow: hidden;
+  align-items: center;
+}
+.atlasTitle {
+  padding: 18px 24px;
+  background: var(--ink);
+  color: #fff6dc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atlasTitle small {
+  color: #ffab71;
+  font: bold 13px monospace;
+  letter-spacing: 1px;
+}
+.atlasTitle h1 {
+  font-size: 22px;
+  margin: 0;
+  color: inherit;
+}
+.world {
+  position: relative;
+}
+.world canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.world .beacon,
+.here {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px var(--ink);
+  background: #fffdf4;
+  padding: 6px 9px;
+  display: grid;
+  grid-template-columns: auto auto;
+  font-size: 14px;
+  gap: 4px;
+  line-height: 1.1;
+  align-items: center;
+}
+.world .beacon small {
+  grid-column: 1/-1;
+  font-size: 11px;
+}
+.world button:disabled {
+  opacity: 1;
+  background: #e6ebe5;
+}
+.beacon i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+  color: #de4535;
+  animation: signal 1.65s ease infinite;
+}
+.yes i {
+  color: #009d56;
+}
+@keyframes signal {
+  50% {
+    box-shadow:
+      0 0 0 4px #ffffffba,
+      0 0 10px 5px currentColor;
+  }
+}
+.here {
+  left: 50%;
+  top: 55%;
+  font-size: 21px;
+  padding: 3px;
+  background: #ffedb2;
+  border-radius: 50%;
+  outline: 4px solid #499cff80;
+}
+.guide,
+.journey {
+  display: grid;
+  gap: 15px;
+}
+.guide {
+  padding: 8%;
+}
+.guide h2,
+.guide p,
+.journey p {
+  margin: 0;
+}
+.guide small,
+.guide p {
+  line-height: 1.6;
+}
+.guide small svg {
+  vertical-align: middle;
+}
+.guide .suggest {
+  background: #ffe4c7;
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  padding: 16px;
+  font-size: 18px;
+}
+.guide .pref {
+  justify-self: start;
+}
+.toCampus {
+  margin-bottom: 12px;
+}
+.journey {
+  padding: 12px 0;
+}
+.journey > button,
+.journey > a {
+  display: flex;
+  gap: 9px;
+  background: #edf2e8;
+  padding: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--ink);
+  border-radius: 12px;
+}
+.journey > button span {
+  margin-left: auto;
+  color: #547066;
+}
+.journey > button.primary {
+  background: var(--ink);
+  color: white;
+  justify-content: center;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.chips button {
+  border: 1px solid #b6c7bb;
+  flex: 1 0 auto;
+  padding: 9px;
+}
+.avatar button {
+  font-size: 24px;
+}
+.chips [aria-pressed="true"] {
+  background: #ffdbb5;
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.paper article {
+  background: #fff9e7;
+  padding: 16px;
+  border-radius: 12px;
+  line-height: 1.9;
+}
+@media (max-width: 740px) {
+  .atlas {
+    display: block;
+    width: min(92%, 480px);
+    margin: 16px auto;
+  }
+  .guide {
+    padding: 18px;
+    gap: 9px;
+  }
+  .atlasTitle {
+    padding: 13px;
+  }
+  .atlasTitle h1 {
+    font-size: 18px;
+  }
+  .navActions button {
+    padding: 4px;
+  }
+  .world .beacon {
+    font-size: 12px;
+  }
+  .running {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beacon i {
+    animation: none;
+  }
+}
+@media print {
+  #root > header,
+  #root > main,
+  dialog:has(.paper) > .flex,
+  .paper > button,
+  .paper > select {
+    display: none !important;
+  }
+  body,
+  html,
+  dialog:has(.paper) {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  dialog::backdrop {
+    background: none;
+  }
+}
+
+header .wrap.flex {
+  height: auto;
+  align-items: center;
+}
+.navActions {
+  gap: 6px;
+}
+.atlas .guide {
+  background: none;
+  box-shadow: none;
+  border: 0;
+}

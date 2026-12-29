@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 // 240 × 176 pixel grid. Keep the forecourt at (120, 137) clear for a future sprite.
-function draw(canvas) {
+export function draw(canvas, extended = false) {
   const g = canvas.getContext("2d");
   const dark = "#163e36",
     light = "#fff4cc",
@@ -53,6 +53,7 @@ function draw(canvas) {
     box(x + 2, y + 7, 2, 2, dark);
     box(x + 11, y + 7, 2, 2, dark);
   }
+
   box(0, 0, 240, 176, "#acd878");
   for (let i = 0; i < 1200; i++)
     box(rand(240), rand(176), rand(3) + 1, 1, rand(2) ? "#cbe78b" : "#8ac567");
@@ -151,6 +152,24 @@ function draw(canvas) {
     box(x - 2, 125, 6, 6, dark);
     box(x - 1, 126, 4, 4, "#ffe889");
     box(x - 3, 124, 8, 1, dark);
+  }
+  if (extended) {
+    box(0, 176, 240, 74, "#aad878");
+    for (let i = 0; i < 650; i++)
+      box(rand(240), 176 + rand(74), 2, 1, rand(2) ? "#cbe78b" : "#8ac567");
+    box(103, 176, 35, 74, path);
+    box(0, 231, 240, 10, path);
+    wing(16, 184, 68, 17, 3);
+    for (const [x, y] of [
+      [164, 204],
+      [211, 205],
+      [184, 217],
+      [191, 195],
+      [224, 231],
+      [154, 231],
+    ])
+      tree(x, y, 16);
+    for (let x = 0; x < 255; x += 16) tree(x, 254, 9);
   }
 }
 export default function Campus({ go, t }) {
