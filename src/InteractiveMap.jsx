@@ -226,20 +226,6 @@ function StudyPlan({ floor, t }) {
       {box(510, 70, 175, 113, t("樓梯", "Stairs"), "url(#steps)")}
       {five ? (
         <>
-          <Sofa x={126} y={135} />
-          <Sofa x={128} y={224} a={-90} />
-          {[165, 210, 413, 460].map((x) => (
-            <rect
-              key={x}
-              x={x}
-              y={196}
-              width="31"
-              height="30"
-              rx="8"
-              fill="#aec5b0"
-              stroke="#819e89"
-            />
-          ))}
           {box(105, 239, 305, 104)}
           {box(105, 343, 305, 104)}
           {box(
@@ -262,24 +248,6 @@ function StudyPlan({ floor, t }) {
         </>
       )}
     </svg>
-  );
-}
-function Sofa({ x, y, a = 0 }) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${a})`}>
-      <rect width="110" height="38" rx="7" fill="#799882" />
-      {[7, 39, 71].map((x) => (
-        <rect
-          key={x}
-          x={x}
-          y="9"
-          width="31"
-          height="28"
-          rx="4"
-          fill="#acc7ad"
-        />
-      ))}
-    </g>
   );
 }
 function GroundPlan({ t }) {
@@ -311,14 +279,6 @@ function GroundPlan({ t }) {
             <g key={x}>
               {[30, 78, 126].map((y) => (
                 <g key={y}>
-                  <rect
-                    x={x + 9}
-                    y={y + 12}
-                    width="22"
-                    height="18"
-                    rx="5"
-                    fill="#9eb6b3"
-                  />
                   <rect
                     x={x}
                     y={y}

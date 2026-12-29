@@ -24,12 +24,21 @@ import { schedule, clock, days, notice } from "./schedule";
 import { updateVisit, interval } from "./visit.js";
 import { CountForm, Survey } from "./Visit.jsx";
 import Welcome from "./Welcome";
+import { Atlas, Panel, Top, defaults } from "./Journey";
+import "./journey.css";
 function App() {
-  const [home, showHome] = useState(false);
+  const [page, go] = useState("intro");
+  const [profile, update] = useState(
+    () => JSON.parse(localStorage.getItem("napProfile")) || defaults,
+  );
+  function navigate(dest) {
+    go(dest);
+    window.scrollTo(0, 0);
+  }
   const [last, left] = useState(null);
   const [data, set] = useState(repository.load),
     [en, lang] = useState(false),
-    [role, user] = useState("icid"),
+    role = profile.role,
     [floor, level] = useState(5),
     [id, pick] = useState("a004-open"),
     [sim, simulate] = useState(null),
@@ -77,6 +86,11 @@ function App() {
     if (!target) return;
     const next = updateVisit(data, target.id, action, total);
     if (next === data) return;
+    if (action === "arrive")
+      next.actions = [
+        ...(data.actions || []),
+        { kind: "arrive", id: target.id, at: Date.now() },
+      ];
     change(next);
     if (action === "leave") {
       left(target);
@@ -109,7 +123,15 @@ function App() {
       return () => clearTimeout(task);
     }
   }, [timer]);
-  function select(i) {
+  function select(i, track = true) {
+    if (track)
+      change({
+        ...data,
+        actions: [
+          ...(data.actions || []),
+          { kind: "view", id: i, at: Date.now() },
+        ],
+      });
     pick(i);
     open("detail");
   }
@@ -124,12 +146,20 @@ function App() {
       reports: [r, ...data.reports],
     });
     close();
-    select(a.id);
+    select(a.id, false);
   }
   const review = s ? reviewData(data, s, t) : null;
   const vote = (key) =>
     change({ ...data, likes: { ...data.likes, [key]: !data.likes?.[key] } });
   const titles = {
+    setup: t("初次見面！", "Welcome!"),
+    menu: t("選單", "Menu"),
+    avatar: t("個人資料", "Personal profile"),
+    role: t("所屬系所", "Faculty"),
+    need: t("休息需求", "Needs"),
+    history: t("休息紀錄", "Rest history"),
+    sos: t("緊急協助", "Emergency"),
+    admin: t("管理端 · 學期報表", "Admin · Semester report"),
     reviews: t("評價與留言", "Reviews"),
     count: t("已確認在場", "Checked in"),
     survey: t("分享休息體驗", "Rate your visit"),
@@ -148,7 +178,7 @@ function App() {
             aria-label={t("napmap 回到首頁", "napmap home")}
             onClick={() => {
               open("");
-              showHome(true);
+              navigate("intro");
               window.scrollTo(0, 0);
             }}
           >
@@ -174,229 +204,224 @@ function App() {
                 ))}
               </g>
             </svg>
-            napmap
           </button>
-          <div className="tools">
-            <button onClick={() => lang(!en)}>
-              <Languages />
-              {t("EN", "繁中")}
-            </button>
-            {!home && <label>
-              <UserRound />
-              <select
-                aria-label="Role"
-                value={role}
-                onChange={(e) => {
-                  user(e.target.value);
-                  if (floor === 6 && e.target.value === "other") level(5);
-                  pick(null);
-                }}
-              >
-                <option value="icid">{t("創產所學生", "ICID student")}</option>
-                <option value="other">{t("外系學生", "Other dept.")}</option>
-              </select>
-            </label>}
-          </div>
+          <Top {...{ t, en, lang, profile, open, timer, now }} />
         </div>
       </header>
-      {home ? (
-        <Welcome step={-1} t={t} role={role} go={() => {
-          showHome(false);
-          window.scrollTo(0, 0);
-        }} />
+      {page === "intro" ? (
+        <Welcome
+          step={-1}
+          t={t}
+          role={role}
+          go={() => {
+            navigate("campus");
+            if (!profile.saved) open("setup");
+          }}
+        />
+      ) : page === "campus" ? (
+        <Atlas
+          {...{ profile, list, h, t, open }}
+          enter={(f, room) => {
+            level(f);
+            pick(room || null);
+            navigate("map");
+            if (room) select(room);
+          }}
+        />
       ) : (
-      <main className="wrap explorer">
-        {current && (
-          <div className="visitbar live">
-            <b>
-              {active ? t(...current.name) : t("其他地點", "Other space")} ·{" "}
-              {t("在場中", "Here")}
-            </b>
-            <button onClick={() => act("confirm")}>
-              {t("我還在現場", "Still here")}
-            </button>
-            <button onClick={() => act("leave")}>
-              {t("我已離開", "Check out")}
-            </button>
-          </div>
-        )}
-        {active?.blocked && <aside role="alert">{notice(active, t)}</aside>}
-        {timer &&
-          notice(
-            list.find((a) => a.id === timer.id),
-            t,
-          ) && (
-            <aside role="alert">
-              {notice(
-                list.find((a) => a.id === timer.id),
-                t,
-              )}
-            </aside>
-          )}
-        <div className="flex intro">
-          <div>
-            <h1>{place(floor)}</h1>
-            <small>
-              {t("國立成功大學", "NCKU")}　·　
-              {t(
-                "115-1 部分課表 · 空位與環境為模擬資料",
-                "115-1 partial schedule · Simulated conditions",
-              )}
-            </small>
-          </div>
-          <div className="tools">
-            {timer && (
-              <button onClick={() => open("timer")}>
-                <Timer />
-                {timer.done ? t("時間到！", "Done!") : t("計時中", "Running")}
+        <main className="wrap explorer">
+          <button className="toCampus" onClick={() => navigate("campus")}>
+            ← {t("校園地圖", "Campus map")}
+          </button>
+          {current && (
+            <div className="visitbar live">
+              <b>
+                {active ? t(...current.name) : t("其他地點", "Other space")} ·{" "}
+                {t("在場中", "Here")}
+              </b>
+              <button onClick={() => act("confirm")}>
+                {t("我還在現場", "Still here")}
               </button>
+              <button onClick={() => act("leave")}>
+                {t("我已離開", "Check out")}
+              </button>
+            </div>
+          )}
+          {active?.blocked && <aside role="alert">{notice(active, t)}</aside>}
+          {timer &&
+            notice(
+              list.find((a) => a.id === timer.id),
+              t,
+            ) && (
+              <aside role="alert">
+                {notice(
+                  list.find((a) => a.id === timer.id),
+                  t,
+                )}
+              </aside>
             )}
-            <details className="map-options">
-              <summary>{t("地圖選項", "Map options")}</summary>
-              <div className="map-options-panel">
-                <div className="campus-clock">
-                  <Clock3 />
-                  {sim ? t("模擬", "Demo") : t("台灣時間", "Taiwan")}
-                  <select
-                    aria-label="Day"
-                    value={day}
-                    onChange={(e) =>
-                      simulate({
-                        dateIndex: dateIndex + Number(e.target.value) - day,
-                        minute,
-                        at: Date.now(),
-                      })
-                    }
-                  >
-                    {days(t).map((d, i) => (
-                      <option key={i} value={i}>
-                        {t("週", "")}
-                        {d}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="time"
-                    aria-label="Time"
-                    value={clock(minute)}
-                    onChange={(e) => {
-                      if (e.target.value)
+          <div className="flex intro">
+            <div>
+              <h1>{place(floor)}</h1>
+              <small>
+                {t("國立成功大學", "NCKU")}　·　
+                {t(
+                  "115-1 部分課表 · 空位與環境為模擬資料",
+                  "115-1 partial schedule · Simulated conditions",
+                )}
+              </small>
+            </div>
+            <div className="tools">
+              <details className="map-options">
+                <summary>{t("地圖選項", "Map options")}</summary>
+                <div className="map-options-panel">
+                  <div className="campus-clock">
+                    <Clock3 />
+                    {sim ? t("模擬", "Demo") : t("台灣時間", "Taiwan")}
+                    <select
+                      aria-label="Day"
+                      value={day}
+                      onChange={(e) =>
                         simulate({
-                          dateIndex,
-                          minute: e.target.valueAsNumber / 60000,
-                          at: Date.now(),
-                        });
-                    }}
-                  />
-                  {sim && (
-                    <button
-                      className="sync"
-                      onClick={() => {
-                        tick(Date.now());
-                        simulate(null);
-                      }}
-                    >
-                      {t("回到現在", "Now")}
-                    </button>
-                  )}
-                </div>
-                {(floor === 5 || floor === 6) && (
-                  <input
-                    className="mapDate"
-                    aria-label="Date"
-                    type="date"
-                    value={date}
-                    onChange={(e) => {
-                      if (e.target.value)
-                        simulate({
-                          dateIndex: dayNumber(e.target.value),
+                          dateIndex: dateIndex + Number(e.target.value) - day,
                           minute,
                           at: Date.now(),
-                        });
-                    }}
-                  />
-                )}
-                <button className="primary" onClick={() => open("add")}>
-                  <Plus />
-                  {t("新增空間", "Add space")}
-                </button>
-              </div>
-            </details>
-          </div>
-        </div>
-        {gardenReminder(floor, h, t) && (
-          <div className="night">{gardenReminder(floor, h, t)}</div>
-        )}
-        <div className="layout">
-          <section className="map">
-            <div className="flex bar">
-              <b>
-                {floor ? <Building2 /> : <Trees />}
-                {floor ? t("規劃設計大樓", "Planning & Design") : place(0)}
-              </b>
-              <div className="tabs">
-                {[1, 5, 6, 0]
-                  .filter((f) => list.some((a) => a.floor === f))
-                  .map((f) => (
-                    <button
-                      key={f}
-                      className={floor === f ? "chosen" : ""}
-                      onClick={() => {
-                        level(f);
-                        pick(null);
-                      }}
+                        })
+                      }
                     >
-                      {f ? f + "F" : t("榕園", "Garden")}
-                    </button>
-                  ))}
-              </div>
-            </div>
-            {floor > 2 && (
-              <div className="hint">
-                {floor === 6
-                  ? t(
-                      "灰色為辦公與會議空間，請點選綠色區域內的 6.5F 標記。",
-                      "Gray rooms are for staff and meetings. Select the 6.5F pin in the green area.",
-                    )
-                  : t(
-                      "創產所常用樓層 · 休息與寫作業｜平面示意",
-                      "ICID · Rest & study · Schematic",
+                      {days(t).map((d, i) => (
+                        <option key={i} value={i}>
+                          {t("週", "")}
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="time"
+                      aria-label="Time"
+                      value={clock(minute)}
+                      onChange={(e) => {
+                        if (e.target.value)
+                          simulate({
+                            dateIndex,
+                            minute: e.target.valueAsNumber / 60000,
+                            at: Date.now(),
+                          });
+                      }}
+                    />
+                    {sim && (
+                      <button
+                        className="sync"
+                        onClick={() => {
+                          tick(Date.now());
+                          simulate(null);
+                        }}
+                      >
+                        {t("回到現在", "Now")}
+                      </button>
                     )}
-              </div>
-            )}
-            <InteractiveMap
-              key={floor}
-              spaces={spots}
-              selected={id}
-              onSelect={select}
-              {...{ floor, h, t }}
-            />
-            <footer>
-              {[
-                t("待確認", "Unknown"),
-                t("有空位", "Available"),
-                t("少量空位", "Few left"),
-                t("客滿 / 未開放", "Full / closed"),
-                t("課程／活動", "Class / event"),
-              ].map((a, i) => (
-                <b key={a}>
-                  <u
-                    className={["pending", "", "low", "full", "reserved"][i]}
-                  />
-                  {a}
+                  </div>
+                  {(floor === 5 || floor === 6) && (
+                    <input
+                      className="mapDate"
+                      aria-label="Date"
+                      type="date"
+                      value={date}
+                      onChange={(e) => {
+                        if (e.target.value)
+                          simulate({
+                            dateIndex: dayNumber(e.target.value),
+                            minute,
+                            at: Date.now(),
+                          });
+                      }}
+                    />
+                  )}
+                  <button className="primary" onClick={() => open("add")}>
+                    <Plus />
+                    {t("新增空間", "Add space")}
+                  </button>
+                </div>
+              </details>
+            </div>
+          </div>
+          {gardenReminder(floor, h, t) && (
+            <div className="night">{gardenReminder(floor, h, t)}</div>
+          )}
+          <div className="layout">
+            <section className="map">
+              <div className="flex bar">
+                <b>
+                  {floor ? <Building2 /> : <Trees />}
+                  {floor ? t("規劃設計大樓", "Planning & Design") : place(0)}
                 </b>
-              ))}
-              <b className="walker-key">
-                <svg className="walker" viewBox="0 0 16 22" aria-hidden="true">
-                  <circle cx="8" cy="4" r="3" />
-                  <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
-                </svg>
-                {t("小人代表估計在場人數", "Walkers show estimated users")}
-              </b>
-            </footer>
-          </section>
-        </div>
-      </main>
+                <div className="tabs">
+                  {[1, 5, 6, 0]
+                    .filter((f) => list.some((a) => a.floor === f))
+                    .map((f) => (
+                      <button
+                        key={f}
+                        className={floor === f ? "chosen" : ""}
+                        onClick={() => {
+                          level(f);
+                          pick(null);
+                        }}
+                      >
+                        {f ? f + "F" : t("榕園", "Garden")}
+                      </button>
+                    ))}
+                </div>
+              </div>
+              {floor > 2 && (
+                <div className="hint">
+                  {floor === 6
+                    ? t(
+                        "灰色為辦公與會議空間，請點選綠色區域內的 6.5F 標記。",
+                        "Gray rooms are for staff and meetings. Select the 6.5F pin in the green area.",
+                      )
+                    : t(
+                        "創產所常用樓層 · 休息與寫作業｜平面示意",
+                        "ICID · Rest & study · Schematic",
+                      )}
+                </div>
+              )}
+              <InteractiveMap
+                key={floor}
+                spaces={spots}
+                selected={id}
+                onSelect={(i) => select(i)}
+                {...{ floor, h, t }}
+              />
+              <footer>
+                {[
+                  t("待確認", "Unknown"),
+                  t("有空位", "Available"),
+                  t("少量空位", "Few left"),
+                  t("客滿 / 未開放", "Full / closed"),
+                  t("課程／活動", "Class / event"),
+                ].map((a, i) => (
+                  <b key={a}>
+                    <u
+                      className={["pending", "", "low", "full", "reserved"][i]}
+                    />
+                    {a}
+                  </b>
+                ))}
+                <b className="walker-key">
+                  <svg
+                    className="walker"
+                    viewBox="0 0 16 22"
+                    aria-hidden="true"
+                  >
+                    <circle cx="8" cy="4" r="3" />
+                    <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
+                  </svg>
+                  {t("小人代表估計在場人數", "Walkers show estimated users")}
+                </b>
+              </footer>
+            </section>
+          </div>
+        </main>
       )}
       {modal && (
         <dialog
@@ -436,6 +461,19 @@ function App() {
               <X />
             </button>
           </div>
+          <Panel
+            {...{ modal, profile, data, t, open, close }}
+            save={(p) => {
+              localStorage.setItem("napProfile", JSON.stringify(p));
+              update(p);
+              if (p.role !== role) {
+                level(5);
+                pick(null);
+                navigate("campus");
+              }
+              close();
+            }}
+          />
           {modal === "detail" && (
             <SpaceCard
               upcoming={upcoming}
@@ -533,7 +571,7 @@ function App() {
                       ? { end: Date.now() + 60000 * m, name: s.name, id: s.id }
                       : null,
                   );
-                  if (!m) close();
+                  close();
                 }}
               />
             </>

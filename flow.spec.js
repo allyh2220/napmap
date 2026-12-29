@@ -5,7 +5,10 @@ test.use({ channel: "chrome" });
 async function openMap(page, width = 1100) {
   await page.setViewportSize({ width, height: 800 });
   await page.clock.install({ time: new Date("2026-12-15T06:00:00Z") });
-  await page.goto("http://127.0.0.1:5173");
+  await page.goto(process.env.NAP_URL || "http://127.0.0.1:5173");
+  await page.locator(".begin").click();
+  await page.locator(".journey .primary").click();
+  await page.locator(".beacon").first().click();
   await expect(page.locator(".scene")).toBeVisible();
 }
 
@@ -22,11 +25,19 @@ test("direct map navigation respects role and room schedules", async ({
   ).toBeLessThanOrEqual(390);
   await expect(page.locator(".pin")).toHaveCount(6);
 
-  await page.getByLabel("Role").selectOption("other");
+  await page.locator(".navActions button").last().click();
+  await page.locator(".journey button").nth(1).click();
+  await page.getByText("其他系所", { exact: true }).click();
+  await page.locator(".journey .primary").click();
+  await page.locator(".beacon").first().click();
   await expect(page.locator(".pin").filter({ hasText: "5153" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "6F" })).toHaveCount(0);
 
-  await page.getByLabel("Role").selectOption("icid");
+  await page.locator(".navActions button").last().click();
+  await page.locator(".journey button").nth(1).click();
+  await page.getByText("創產所", { exact: true }).click();
+  await page.locator(".journey .primary").click();
+  await page.locator(".beacon").first().click();
   await page.getByRole("button", { name: "6F" }).click();
   await page.locator(".pin").filter({ hasText: "6.5F" }).click();
   await expect(page.locator("article")).toContainText("6.5 樓研究室");
@@ -51,6 +62,8 @@ test("room reports update occupancy markers and persist", async ({ page }) => {
 
   await page.getByLabel("Close").click();
   await page.reload();
+  await page.locator(".begin").click();
+  await page.locator(".beacon").first().click();
   await page.locator(".pin").filter({ hasText: "5154 Open Space" }).click();
   await expect(page.locator("article")).toContainText("2 / 10");
 });

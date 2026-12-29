@@ -7,7 +7,10 @@ test("opens to the map with estimated users and room reviews", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install({ time: new Date("2026-12-15T06:00:00Z") });
-  await page.goto("http://127.0.0.1:5173");
+  await page.goto(process.env.NAP_URL || "http://127.0.0.1:5173");
+  await page.locator(".begin").click();
+  await page.locator(".journey .primary").click();
+  await page.locator(".beacon").first().click();
 
   await expect(page.locator(".scene")).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
