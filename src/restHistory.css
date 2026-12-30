@@ -1,0 +1,68 @@
+.restHistory p,
+.noHistory {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.restHistory h3 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  color: var(--green);
+}
+.restHistory > button {
+  width: 100%;
+  gap: 12px;
+  padding: 10px 0;
+  text-align: left;
+  border-top: 1px solid #e3e8dc;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+.restHistory > button:disabled {
+  opacity: 1;
+}
+.restHistory i {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--green);
+}
+.restHistory span {
+  flex: 1;
+}
+.restHistory span small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.restHistory b {
+  white-space: nowrap;
+}
+.clearHistory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-top: 14px;
+}
+.clearHistory small {
+  color: var(--muted);
+}
+.clearHistory div {
+  display: flex;
+  gap: 6px;
+}
+.clearHistory button {
+  padding: 10px 12px;
+  background: none;
+}
+.clearHistory .delete {
+  background: #a3341c;
+  color: #fff;
+}

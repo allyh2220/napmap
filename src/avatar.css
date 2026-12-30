@@ -1,0 +1,199 @@
+.avatar {
+  overflow: visible;
+}
+.avatar .lids {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+.avatar .pupils {
+  fill: var(--ink);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.avatar.awake .lids {
+  opacity: 0;
+}
+.avatar.awake .pupils {
+  opacity: 1;
+  transform: none;
+}
+.moves {
+  transform-box: fill-box;
+}
+.yawn {
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 16 seconds: four blinks, two of them quick, and one long yawn. */
+  .alive .pupils {
+    animation: eyesOpen 16s linear infinite;
+    transition: none;
+  }
+  .alive .lids {
+    animation: eyesShut 16s linear infinite;
+    transition: none;
+  }
+  .alive .yawn {
+    animation: yawn 16s ease-in-out infinite;
+  }
+  .avatar .lids,
+  .avatar .pupils {
+    transition:
+      opacity 80ms ease,
+      transform 150ms ease-out;
+  }
+  .breath {
+    transform-origin: 32px 58px;
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+  .heron .breath {
+    animation-delay: -0.8s;
+  }
+  .squirrel .breath {
+    animation-delay: -1.7s;
+  }
+  .butterfly .breath {
+    animation-delay: -2.3s;
+  }
+  .dog .breath {
+    animation-delay: -3s;
+  }
+  .ear {
+    transform-origin: 60% 100%;
+    animation: twitch 5s ease-in-out infinite;
+  }
+  .crest {
+    transform-origin: 0 100%;
+    animation: twitch 6s ease-in-out -2s infinite;
+  }
+  .tail {
+    transform-origin: 20% 100%;
+    animation: sway 4.5s ease-in-out infinite;
+  }
+  .wing {
+    transform-box: view-box;
+    transform-origin: 32px 38px;
+    animation: flap 3.2s ease-in-out infinite;
+  }
+  .flop {
+    transform-origin: 90% 0;
+    animation: twitch 5.5s ease-in-out -1s infinite;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.015, 1.045);
+  }
+}
+@keyframes twitch {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: rotate(-9deg);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+  90% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes flap {
+  50% {
+    transform: scaleX(0.76);
+  }
+}
+@keyframes eyesOpen {
+  0%,
+  13.5%,
+  15.4%,
+  36.5%,
+  38.4%,
+  39.0%,
+  40.9%,
+  57.5%,
+  59.4%,
+  74.0%,
+  85.5%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  14%,
+  14.9%,
+  37%,
+  37.9%,
+  39.5%,
+  40.4%,
+  58%,
+  58.9%,
+  74.5%,
+  85% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+}
+@keyframes eyesShut {
+  0%,
+  13.5%,
+  15.4%,
+  36.5%,
+  38.4%,
+  39.0%,
+  40.9%,
+  57.5%,
+  59.4%,
+  74.0%,
+  85.5%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  14.9%,
+  37%,
+  37.9%,
+  39.5%,
+  40.4%,
+  58%,
+  58.9%,
+  74.5%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes yawn {
+  0%,
+  73.5%,
+  85.5%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(0.45);
+  }
+  78%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  84.5% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+}

@@ -95,3 +95,13 @@ PA-006 的 possibleRoom 表示學生提供的待核實地點。5153 週三 08:40
 點空間星等讀取完整列表。src/Reviews.jsx 整合一般回報、離場問卷及留言，安全回報獨立顯示。詳情預覽有幫助票數最高的兩筆，同票看時間。星等平均只採有評分的項目，包含標示為模擬的範例；沒有評分時顯示空間預設值。留言不改寫空位或推薦模型。hr1.reports 存新評價，hr1.likes 依留言識別碼記錄本機是否投票，重按可取消。6.5F、Open Space、榕園樹蔭附示範留言與票數。發佈靜態版仍不跨裝置分享。
 
 繁中入口標題使用粉圓 Huninn 400 的本機字元子集，授權見 public/fonts/Huninn-OFL.txt。修改標題時可更新字元子集。打包靜態站時請包含 dist/fonts。
+
+
+## 匿名統計與學期報告
+
+- 使用者在首次設定第 4 步或選單「分享匿名統計」選擇是否分享，無預設值。未同意時不記錄；改為不分享會刪除本機紀錄。
+- src/usage.js 的 count() 將紀錄存入 localStorage 的 napmap-usage：{share, entries}。欄位為 kind、at（台灣日期與小時）及 space、campus、minutes、score、feel、missing。不含姓名、頭像、學院、定位或文字。
+- kind：search（missing 表示沒有空間符合的需求）、view、arrive、leave、timer、feedback、safety、idea。
+- src/Report.jsx 以 summarise() 從紀錄計算報告。src/sampleUsage.js 產生固定的模擬紀錄，不與真實紀錄混合。
+- 目前沒有上傳。接上資料庫時，在 count() 寫入後傳送同一筆紀錄，並更新 ShareChoice 的說明文字。「小於 5 筆不顯示」需在資料庫端執行；若只隱藏一格，仍可由總數推算，須一併處理。
+- 紀錄以次數計算，無法得知不同人數。

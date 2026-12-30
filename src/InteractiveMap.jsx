@@ -1,8 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
-  Plus,
-  Minus,
-  Maximize,
   Armchair,
   Trees,
   BookOpen,
@@ -10,6 +7,7 @@ import {
   Lock,
 } from "lucide-react";
 import { available } from "./model";
+import { StatusMark, statuses } from "./Status";
 function Tree({ x, y, r = 28 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${r / 30})`}>
@@ -35,14 +33,23 @@ export default function InteractiveMap({
   h,
   t,
 }) {
-  const [z, zoom] = useState(1);
+  const plan = useRef(null);
+  // The plan stretches to fill the screen; keep its labels in proportion.
+  useEffect(() => {
+    const watch = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+      const x = width / 800,
+        y = height / 520,
+        size = Math.min(1, Math.max(0.72, x));
+      plan.current?.style.setProperty("--label-x", size / x);
+      plan.current?.style.setProperty("--label-y", size / y);
+    });
+    watch.observe(plan.current);
+    return () => watch.disconnect();
+  }, []);
   return (
     <div className="scene">
       <div className="scroll">
-        <div
-          className="plan"
-          style={{ width: z * 100 + "%", height: z * 100 + "%" }}
-        >
+        <div className="plan" ref={plan}>
           {floor > 2 ? (
             <StudyPlan floor={floor} t={t} />
           ) : floor ? (
@@ -86,30 +93,32 @@ export default function InteractiveMap({
                 : null);
             const walkers =
               occupied == null ? 0 : Math.min(3, Math.ceil(occupied / 2));
+            const status = (s.blocked
+              ? "reserved"
+              : s.reviewIn === 0 || s.free == null
+              ? "pending"
+              : available(s, h)
+              ? s.free <= 2
+              ? "low"
+              : ""
+              : "full");
             return (
               <button
                 key={s.id}
                 className={
                   "pin " +
-                  (s.blocked
-                    ? "reserved"
-                    : s.reviewIn === 0 || s.free == null
-                      ? "pending"
-                      : available(s, h)
-                        ? s.free <= 2
-                          ? "low"
-                          : ""
-                        : "full") +
+                  status +
                   (selected === s.id ? " active" : "")
                 }
                 style={{ left: s.x + "%", top: s.y + "%" }}
-                aria-label={`${t(...s.name)} · ${
+                aria-label={`${t(...s.name)} · ${t(...statuses[status].name)} · ${
                   occupied == null
                     ? t("人數待確認", "occupancy unverified")
                     : occupied + " " + t("人", "people")
                 }`}
                 onClick={() => onSelect(s.id)}
               >
+                <StatusMark status={status} />
                 {walkers > 0 && (
                   <span className="walkers" aria-hidden="true">
                     {Array.from({ length: walkers }, (_, i) => (
@@ -146,19 +155,6 @@ export default function InteractiveMap({
             );
           })}
         </div>
-      </div>
-      <div className="zoom">
-        {[Plus, Minus, Maximize].map((Icon, i) => (
-          <button
-            key={i}
-            aria-label={["Zoom in", "Zoom out", "Reset"][i]}
-            onClick={() =>
-              zoom(i === 2 ? 1 : Math.max(1, Math.min(2, z + (i ? -0.5 : 0.5))))
-            }
-          >
-            <Icon size={17} />
-          </button>
-        ))}
       </div>
     </div>
   );
@@ -313,6 +309,14 @@ function GroundPlan({ t }) {
     </svg>
   );
 }
+// The lawn and trees continue past the 800 × 520 drawing, so any screen shape
+// is filled without stretching it.
+const woods = [];
+for (let y = -640, n = 0; y < 1200; y += 118)
+  for (let x = -640; x < 1460; x += 131, n++) {
+    const at = { x: x + ((n * 47) % 60), y: y + ((n * 29) % 50), r: 30 + ((n * 7) % 5) * 5 };
+    if (at.x < -60 || at.x > 860 || at.y < -50 || at.y > 575) woods.push(at);
+  }
 function Garden() {
   return (
     <svg viewBox="0 0 800 520" preserveAspectRatio="none">
@@ -347,13 +351,16 @@ function Garden() {
           ))}
         </g>
       </defs>
-      <rect width="800" height="520" fill="url(#grass)" />
+      <rect x="-700" y="-700" width="2200" height="1920" fill="url(#grass)" />
       <path
-        d="M-15 142Q160 -22 535 80T841 39M-30 334Q380 618 840 330"
+        d="M-600 640Q-225 339 -15 142Q160 -22 535 80T841 39T1500 -60M-600 0Q-358 107 -30 334Q380 618 840 330Q1200 105 1500 0"
         fill="none"
         stroke="#efe4c9"
         strokeWidth="50"
       />
+      {woods.map((tree) => (
+        <Tree key={tree.x + ":" + tree.y} {...tree} />
+      ))}
       {Array.from({ length: 19 }, (_, i) => (
         <Tree
           key={i}

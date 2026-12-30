@@ -1,0 +1,110 @@
+/* Intro screen: one continuous background, logo and name in the centre. */
+.splashHeader {
+  background: var(--green);
+  border: 0;
+  color: #fff8df;
+}
+.splashHeader .tools button:hover {
+  color: inherit;
+  background: #ffffff24;
+}
+.splashHeader .wrap {
+  position: relative;
+}
+.splashHeader .tools {
+  margin-left: auto;
+}
+.splashHeader .splashTag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff8df;
+  font: 700 13px monospace;
+  letter-spacing: 2px;
+}
+#root:has(> .splash) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.splash {
+  margin: 0;
+  background: var(--green);
+  color: #fff8df;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.splashBrand {
+  font:
+    900 clamp(40px, min(16vw, 10.7svh), 112px) / 1 Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: auto 0 0;
+  padding-top: calc(8px + 2.4svh);
+}
+.splashBrand svg {
+  margin-bottom: -0.08em;
+  width: 1.88em;
+  height: 1.72em;
+  --awake: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.splashBrand .eyes-rest {
+  stroke: var(--ink);
+}
+.splashBrand .eyes-awake {
+  fill: var(--ink);
+}
+@media (hover: hover) {
+  .splashBrand svg:hover {
+    --awake: 1;
+  }
+}
+.splashBrand svg.awake,
+.splashBrand svg:active {
+  --awake: 1;
+}
+.splash p {
+  font-size: clamp(20px, 3.2svh, 28px);
+  font-weight: 400;
+  line-height: 1.35;
+  margin: calc(1.7em + 2.4svh) 0 0;
+}
+.splash:lang(zh) p {
+  font-family: "Huninn", var(--font);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+.splash .begin {
+  background: var(--orange);
+  color: var(--ink);
+  border-radius: 40px;
+  gap: 24px;
+  font-size: 18px;
+  font-weight: 400;
+  padding: 14px 34px;
+  margin: clamp(10px, 1.7svh, 15px) 0 auto;
+  box-shadow: 0 4px 0 #092e23;
+}
+.splash .begin:hover {
+  background: #ff995f;
+}
+.splash > img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: min(clamp(150px, 30svh, 340px), 53vw);
+  object-fit: cover;
+  object-position: center bottom;
+  margin-top: 16px;
+}

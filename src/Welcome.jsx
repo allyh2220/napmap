@@ -1,5 +1,7 @@
 import Campus from "./Campus";
 import React from "react";
+import Wordmark from "./Wordmark";
+import "./splash.css";
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,31 +40,31 @@ export default function Welcome({
     [6, t("6.5 樓研究室", "6.5F Study Room")],
     [0, t("樹蔭與長椅", "Shade & benches")],
   ];
+  if (splash)
+    return (
+      <main className="splash">
+        <h1 className="splashBrand">
+          <Wordmark wakes />
+        </h1>
+        <p>{t("找個地方，歇一下。", "Find a spot to pause.")}</p>
+        <button className="begin" onClick={() => go("campus")}>
+          {t("由此進入", "Enter napmap")}
+          <ArrowRight />
+        </button>
+        <img
+          src={new URL("./siesta-wide.svg", import.meta.url).href}
+          alt=""
+        />
+      </main>
+    );
   return (
     <main className="welcome">
       <section
         className={
-          splash
-            ? "entry poster"
-            : first
-              ? "entry question"
-              : "entry question destinations"
+          first ? "entry question" : "entry question destinations"
         }
         key={step}
       >
-        {splash ? (
-          <div className="cover">
-            <div>
-              <small>NCKU　×　ICID</small>
-              <h1>{t("找個地方，歇一下。", "Find a spot to pause.")}</h1>
-            </div>
-            <img src={new URL("./siesta.svg", import.meta.url).href} alt="" />
-            <button className="begin" onClick={() => go("campus")}>
-              {t("由此進入", "Enter napmap")}
-              <ArrowRight />
-            </button>
-          </div>
-        ) : (
           <div className="choices">
             <div className="progress">
               {
@@ -146,7 +148,6 @@ export default function Welcome({
               {t("國立成功大學 · 模擬體驗", "NCKU · Demo")}
             </small>
           </div>
-        )}
       </section>
     </main>
   );

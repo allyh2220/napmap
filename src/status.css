@@ -1,0 +1,88 @@
+/* Status colours also differ in brightness, and avoid red against green. */
+:root {
+  --few: #f2b134;
+  --shut: #d3dad3;
+  --event: #45409a;
+}
+.low {
+  --dot: var(--few);
+}
+.full {
+  --dot: var(--shut);
+}
+.reserved {
+  --dot: var(--event);
+}
+.pending {
+  --dot: #fffdf5;
+}
+.pin.low i,
+.pin.full i,
+.pin.pending i {
+  color: var(--ink);
+}
+.pin.pending i {
+  border: 2px dashed var(--ink);
+}
+.statusMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dot);
+  color: #fff;
+  font: 800 13px/1 var(--font);
+}
+.statusMark.low,
+.statusMark.full,
+.statusMark.pending {
+  color: var(--ink);
+}
+.statusMark.pending {
+  border: 1.5px dashed var(--ink);
+}
+.statusMark svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+.pin .statusMark {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: calc(50% - 27px);
+  background: #fffdf5;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.floorView footer b {
+  gap: 5px;
+}
+/* Campus map */
+.place.none .pinDot {
+  fill: var(--shut);
+}
+.place.none .pinIcon,
+.place.best .pinIcon,
+.place.idea.best .pinIcon,
+.newPin {
+  color: var(--ink);
+}
+.place.none .pinDot {
+  stroke: #6d7c73;
+  stroke-width: 1.5;
+}
+.pinMark {
+  pointer-events: none;
+  color: var(--ink);
+}
+.pinMark circle {
+  fill: #fffdf5;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.pinMark svg {
+  stroke-width: 3;
+}
