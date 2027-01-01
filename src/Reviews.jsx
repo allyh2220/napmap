@@ -10,6 +10,55 @@ import { feelings } from "./Visit.jsx";
 import "./reviews.css";
 
 const examples = {
+  "a004-5117": [
+    [
+      5, 0,
+      "兩堂課中間只有十分鐘，在一樓坐一下剛剛好，省了等電梯的時間。",
+      "I had ten minutes between classes. Staying on the first floor saved me the elevator wait.",
+    ],
+  ],
+  "a004-5118": [
+    [
+      4, 0,
+      "空堂時很安靜，翻完一章筆記還有時間閉目養神。記得先看下一堂課幾點開始。",
+      "It was quiet between classes. I reviewed a chapter and rested my eyes. Check when the next class starts.",
+    ],
+  ],
+  "a004-5152": [
+    [
+      5, 0,
+      "午休時幾乎沒人說話，趴著睡了二十分鐘，醒來精神好多了。",
+      "It was almost silent at lunch. I felt much better after a twenty-minute nap at my desk.",
+    ],
+  ],
+  "a004-5153": [
+    [
+      4, 0,
+      "有人在準備報告，偶爾會聽到討論聲。整理筆記還可以，想睡覺的話我會帶耳塞。",
+      "I could hear a group rehearsing a presentation. Fine for sorting notes, but I’d bring earplugs for a nap.",
+    ],
+  ],
+  "a004-5155": [
+    [
+      4, 0,
+      "冷氣吹久了有點涼，還好有帶外套。下午在這裡改簡報很舒服。",
+      "It got a little chilly, so I was glad I had my jacket. A comfortable spot to edit slides in the afternoon.",
+    ],
+  ],
+  "a004-5156": [
+    [
+      5, 0,
+      "大家都在安靜做自己的事，我把手機調成靜音，總算讀完那篇論文了。",
+      "Everyone was working quietly. I silenced my phone and finally finished reading that paper.",
+    ],
+  ],
+  "a004-5157": [
+    [
+      5, 0,
+      "下午來小睡了一會兒，連走廊的聲音都很少聽到。用震動鬧鐘就能安心休息。",
+      "I barely heard the hallway during my afternoon nap. A vibrating alarm helped me relax without disturbing anyone.",
+    ],
+  ],
   "a004-6.5": [
     [
       5,
@@ -82,7 +131,7 @@ export function ReviewLink({ review, s, t, open }) {
       <Star fill="currentColor" />
       {review.average ?? s.score} ·{" "}
       {review.average
-        ? t(review.items.length + " 則評價", review.items.length + " reviews")
+        ? t(review.items.length + " 則評價", review.items.length === 1 ? "1 review" : review.items.length + " reviews")
         : t("模擬評分", "Demo rating")}
       <ChevronRight />
     </button>
@@ -118,7 +167,7 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
             <small>
               {t(
                 "共 " + ordered.length + " 則 · 僅本機",
-                ordered.length + " entries · Local only",
+                ordered.length === 1 ? "1 entry · Local only" : ordered.length + " entries · Local only",
               )}
             </small>
           </div>
