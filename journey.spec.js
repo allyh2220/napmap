@@ -19,3 +19,18 @@ for(const width of [483,1200]) test("two-step building entry and report "+width,
  await expect(page.locator(".report")).toBeVisible();
  await page.pdf({path:info.outputPath("term.pdf")});
 });
+test("wheel zooms the campus in and out",async({page})=>{
+ await page.setViewportSize({width:483,height:756});
+ await signIn(page);
+ await page.goto("http://127.0.0.1:5173");
+ await openCampus(page);
+ const width=async()=>Number((await page.locator(".campusMap").getAttribute("viewBox")).split(" ")[2]);
+ await page.locator(".campusMap").waitFor();
+ await page.mouse.move(29,104);
+ const start=await width();
+ await page.mouse.wheel(0,-160);
+ await expect.poll(width).toBeLessThan(start);
+ const closer=await width();
+ await page.mouse.wheel(0,160);
+ await expect.poll(width).toBeGreaterThan(closer);
+});

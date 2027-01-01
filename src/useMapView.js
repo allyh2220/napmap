@@ -137,6 +137,22 @@ export function useMapView(start) {
         y: all.reduce((n, p) => n + p.y, 0) / all.length,
       };
     };
+    const wheel = (e) => {
+      if (!e.deltaY || on.size) return;
+      e.preventDefault();
+      land();
+      touched.current = true;
+      const box = el.getBoundingClientRect();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.height : 1;
+      const scale = Math.exp(between(e.deltaY * unit * (e.ctrlKey ? 0.009 : 0.002), -0.5, 0.5));
+      const x = (e.clientX - box.left - box.width / 2) / box.width;
+      const y = (e.clientY - box.top - box.height / 2) / box.width;
+      set(v => {
+        const w = between(v.w * scale, closest, widest(frame.current));
+        return clamp({ w, cx: v.cx + x * (v.w - w), cy: v.cy + y * (v.w - w) }, frame.current);
+      });
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
     const down = (e) => {
       if (e.button !== 0) return;
       if (!on.size) dragged.current = false;
@@ -195,6 +211,7 @@ export function useMapView(start) {
     window.addEventListener("pointercancel", up);
     return () => {
       window.removeEventListener("blur", reset);
+      el.removeEventListener("wheel", wheel);
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
