@@ -40,6 +40,7 @@ for (const [name, now, parts, text] of [
     await page.getByRole("button", { name: "校園地圖" }).click();
     await page.locator('[data-place="pd"]').focus();
     await page.keyboard.press("Enter");
+  await page.getByRole("button", {name:"看樓層圖"}).click();
     await expect(page.locator(".floorView .pin").first()).toBeVisible();
     await expect(page.locator(".weather, .weatherSign")).toHaveCount(0);
   });

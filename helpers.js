@@ -20,4 +20,5 @@ export async function openBuilding(page) {
   await openCampus(page);
   await page.locator('[data-place="pd"]').focus();
   await page.keyboard.press("Enter");
+  await page.getByRole("button", {name:"看樓層圖"}).click();
 }

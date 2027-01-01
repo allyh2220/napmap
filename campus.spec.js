@@ -84,6 +84,7 @@ test("Planning & Design and the garden open their interior", async ({ page }) =>
   for (const [id, title] of [["pd", "規劃設計大樓"], ["garden", "榕園"]]) {
     await place(page, id).focus();
     await page.keyboard.press("Enter");
+    if (id === "pd") await page.getByRole("button", {name:"看樓層圖"}).click();
     // One headline, no zoom buttons, and the plan spans the screen.
     await expect(page.getByText(title, { exact: true })).toHaveCount(1);
     await expect(page.locator(".zoom")).toHaveCount(0);

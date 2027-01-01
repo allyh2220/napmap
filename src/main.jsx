@@ -38,11 +38,13 @@ import { readProfile, saveProfile } from "./profile";
 import { campusOf, count, placeOf, readUsage, setSharing, stayed } from "./usage";
 import ShareChoice from "./ShareChoice";
 import Report from "./Report";
+import { useWeather } from "./weather.js";
 function App() {
   // "home" (intro, only when the app opens) → "campus" (campus map) → "floor"
   // (floor plan). "report" is the semester report, opened from Data sharing.
   const [screen, show] = useState("home");
   const home = screen === "home";
+  const weather = useWeather(!home);
   function visit(next) {
     setPlacing(null);
     show(next);
@@ -293,6 +295,7 @@ function App() {
             change({ ...data, ideas: ideas.filter((i) => i.id !== id) })
           }
           starts={starts}
+          weather={weather}
           // Asleep while checked in, until the rest timer is over.
           resting={timer ? !timer.done : !!current}
           placing={placing}
@@ -372,6 +375,16 @@ function App() {
                     </button>
                   )}
                 </div>
+                <label className="campus-clock">
+                  {t("天氣", "Weather")}
+                  <select value={weather.demo} onChange={(e) => weather.show(e.target.value)}>
+                    <option value="">{t("即時", "Live")}</option>
+                    <option value="clear">{t("模擬：平穩", "Demo: calm")}</option>
+                    <option value="rain">{t("模擬：下雨", "Demo: rain")}</option>
+                    <option value="wind">{t("模擬：風大", "Demo: windy")}</option>
+                    <option value="hot">{t("模擬：炎熱", "Demo: very hot")}</option>
+                  </select>
+                </label>
                 {(floor === 5 || floor === 6) && (
                   <input
                     className="mapDate"
@@ -414,6 +427,7 @@ function App() {
               spaces={spots}
               selected={id}
               onSelect={select}
+              weather={weather.now}
               {...{ floor, h, t }}
             />
               {!!floor && (
@@ -443,17 +457,18 @@ function App() {
                   {t(...statuses[status].name)}
                 </b>
               ))}
-              <b className="walker-key">
-                <svg className="walker" viewBox="0 0 16 22" aria-hidden="true">
-                  <circle cx="8" cy="4" r="3" />
-                  <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
-                </svg>
-                {t("小人代表估計在場人數", "Walkers show estimated users")}
-              </b>
               <small>
                 {t(
                   "115-1 部分課表 · 空位與環境為模擬資料",
                   "115-1 partial schedule · Simulated conditions",
+                )}
+                {!floor && weather.live && (
+                  <>
+                    {" · "}
+                    <a className="credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+                      {t("天氣：Open-Meteo.com", "Weather: Open-Meteo.com")}
+                    </a>
+                  </>
                 )}
               </small>
             </footer>

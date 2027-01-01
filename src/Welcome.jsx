@@ -1,4 +1,4 @@
-import Campus from "./Campus";
+import Campus from "./Campus.jsx";
 import React from "react";
 import Wordmark from "./Wordmark";
 import "./splash.css";

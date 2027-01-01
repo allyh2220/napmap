@@ -169,7 +169,15 @@ header .flex:has(.headerTimer) > .tools {
 .floorView.outside .scroll {
   position: relative;
 }
-.floorView .plan text {
+.planIcon {
+  fill: none;
+  stroke: #2f5a4a;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.floorView .plan text,
+.floorView .planIcon {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(var(--label-x, 1), var(--label-y, 1));
@@ -215,4 +223,26 @@ header .flex:has(.headerTimer) > .tools {
 .detail .actions button {
   flex: 1 1 auto;
   padding-inline: 12px;
+}
+/* The 3D garden comes into focus from the campus map. */
+.floorView.outside .stage.ready {
+  animation: arrive 0.45s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floorView.outside .stage.ready {
+    animation: none;
+  }
+}
+.plan > .branches {
+  opacity: 0.75;
+  pointer-events: none;
+}
+.floorView.outside .scene {
+  background: #d3e3b4;
 }
