@@ -34,7 +34,7 @@
   color: var(--ink);
 }
 .stepBody {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   margin: 0 -18px;
@@ -120,7 +120,7 @@
   font-size: 15px;
 }
 .need .line label {
-  flex: 1;
+  flex: 1 1 auto;
   display: block;
 }
 .need output {
@@ -252,4 +252,22 @@ header .tools .meButton .avatar {
   display: block;
   width: 34px;
   height: 34px;
+}
+
+@media (max-width: 600px), (max-height: 540px) {
+  /* Give Safari a definite height for the scrollable step between controls. */
+  .onboarding[open] {
+    height: min(580px, calc(100vh - 24px));
+    height: min(580px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  .animals button {
+    min-width: 0;
+    padding-block: 10px;
+    gap: 4px;
+  }
+  .animals .avatar {
+    width: min(18vw, 68px);
+    height: min(18vw, 68px);
+  }
 }
