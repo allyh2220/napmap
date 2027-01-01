@@ -1,0 +1,451 @@
+/* Campus map: fills the screen below the header. */
+#root:has(> .campusView) {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+#root:has(> .campusView) > header {
+  flex: none;
+}
+.campusView {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  margin: 0;
+  overflow: hidden;
+  background: #e7eee0;
+}
+.campusView h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.campusView h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.where {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #fffdf5;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 1px 6px #103e3130;
+}
+.where:empty {
+  display: none;
+}
+.campusMap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+/* The 3D model lies under the pins. */
+.stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.stage.ready {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.campusMap text {
+  text-anchor: middle;
+  font-size: 13px;
+  fill: var(--muted);
+}
+.block {
+  fill: #fffdf5;
+  stroke: #9db7a4;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.campusMap .road {
+  text-anchor: start;
+  font-size: 12px;
+}
+.campusMap .name,
+.campusMap .road {
+  paint-order: stroke;
+  stroke: #fffdf5d9;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.campusMap .name {
+  font-size: 13px;
+}
+.zone {
+  fill: var(--mint);
+  pointer-events: none;
+}
+.place.best .zone {
+  fill: var(--apricot);
+}
+.pinShade {
+  fill: #103e3138;
+  pointer-events: none;
+}
+.pinStem {
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.place.best .pinStem {
+  stroke: var(--orange);
+}
+.place.locked .pinStem {
+  stroke: #7b8a81;
+}
+/* The stem can be tapped too. */
+.reach {
+  stroke: transparent;
+  stroke-width: 26;
+}
+.zone.shut {
+  fill: url(#closedArea);
+}
+.place {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.place:focus {
+  outline: none;
+}
+.hit {
+  fill: transparent;
+}
+.pinDot {
+  fill: var(--dot);
+  stroke: #fffdf4;
+  stroke-width: 3;
+}
+.place.none .pinDot {
+  fill: #75857c;
+}
+.place:focus-visible .pinDot,
+.place:hover .pinDot {
+  stroke: var(--orange);
+}
+.pinIcon {
+  color: #fff;
+  pointer-events: none;
+}
+.place.best .pinDot {
+  fill: var(--orange);
+}
+.place.locked .pinDot {
+  fill: #7b8a81;
+  stroke-width: 2;
+}
+.campusMap .locked .placeName {
+  fill: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.campusMap .placeName {
+  fill: var(--ink);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fffdf5;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.me {
+  pointer-events: none;
+}
+.me .range {
+  fill: #2f6fde;
+  opacity: 0.18;
+}
+.me .dot {
+  fill: #fff;
+  stroke: #2f6fde;
+  stroke-width: 3;
+}
+.notYours {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 240px;
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fffdf5;
+  font-size: 14px;
+  line-height: 1.4;
+  transform: translate(-50%, calc(-100% - 10px));
+  pointer-events: none;
+}
+.notYours.under {
+  transform: translate(-50%, 34px);
+}
+.restPanel {
+  overflow: visible;
+  border: 0;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #fffdf5;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -2px 14px #103e3126;
+}
+.mapControls {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 12px);
+  display: grid;
+  gap: 10px;
+}
+.locate,
+.zoomer {
+  background: #fffdf5;
+  box-shadow: 0 1px 6px #103e3140;
+}
+.locate {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.zoomer {
+  display: grid;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.zoomer button {
+  width: 46px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 0;
+}
+.zoomer button + button {
+  border-top: 1px solid var(--line);
+}
+.zoomer button:disabled {
+  opacity: 0.35;
+}
+.pickHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pickHead small {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+}
+.pickHead button {
+  width: 44px;
+  height: 44px;
+  margin: -12px -10px -12px 0;
+  padding: 0;
+  background: none;
+}
+.pickCard h2 {
+  margin: 1px 0 2px;
+  font-size: 20px;
+}
+.pickCard .roomName {
+  font-size: 15px;
+  font-weight: 600;
+}
+.restPanel p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pickCard .primary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+}
+.moreToggle {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 0;
+  justify-content: space-between;
+  background: none;
+  color: var(--ink);
+}
+.moreToggle:hover {
+  background: none;
+}
+.nearby {
+  max-height: 32svh;
+  overflow-y: auto;
+}
+.nearby button {
+  width: 100%;
+  gap: 12px;
+  padding: 9px 0;
+  text-align: left;
+  background: none;
+  border-radius: 0;
+  color: var(--ink);
+}
+.nearby button + button {
+  border-top: 1px solid var(--line);
+}
+.nearby button:hover {
+  background: #e9f2e2;
+}
+.nearby i {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--green);
+}
+.nearby span {
+  flex: 1;
+}
+.nearby strong,
+.nearby small {
+  display: block;
+}
+.nearby small {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.mapNote {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.mapNote a {
+  color: inherit;
+}
+@media (min-width: 731px) {
+  .campusView {
+    position: relative;
+  }
+  .restPanel {
+    inset: auto auto 20px 20px;
+    width: 350px;
+    border-radius: 18px;
+    box-shadow: 0 2px 16px #103e3130;
+  }
+  .mapControls {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+  }
+}
+/* Suggested spaces */
+.campusMap {
+  -webkit-touch-callout: none;
+}
+.place.idea .pinDot {
+  fill: #fffdf5;
+  stroke: var(--orange);
+  stroke-dasharray: 5 3.5;
+}
+.place.idea .pinIcon {
+  color: #b34a14;
+}
+.place.idea.best .pinDot {
+  fill: var(--orange);
+  stroke: #fffdf5;
+  stroke-dasharray: none;
+}
+.place.idea.best .pinIcon {
+  color: #fff;
+}
+.newPin {
+  pointer-events: none;
+  color: #fff;
+}
+.newPin ellipse {
+  fill: #103e3140;
+}
+.newPin > path {
+  fill: var(--orange);
+  stroke: #fffdf5;
+  stroke-width: 2.5;
+}
+.newPin.off > path {
+  fill: #7b8a81;
+}
+.newPin > svg {
+  overflow: visible;
+}
+.placing .roomName {
+  margin-top: 6px;
+}
+.placing .roomName svg {
+  width: 17px;
+  height: 17px;
+}
+.placeButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pickCard .placeButtons button {
+  min-height: 48px;
+  margin: 0;
+  background: var(--mint);
+}
+.pickCard .placeButtons .primary {
+  flex: 1;
+  background: var(--green);
+}
+.removeIdea {
+  margin: 4px 0 0 -12px;
+  padding: 10px 12px;
+  background: none;
+  color: #a3341c;
+}
+.suggestForm input,
+.suggestForm textarea {
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 12px;
+}
+.suggestForm .chips svg {
+  width: 17px;
+}
+.suggestForm .chips {
+  margin: 0;
+  padding: 0;
+}

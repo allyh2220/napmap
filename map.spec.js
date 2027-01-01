@@ -3,7 +3,7 @@ import { signIn, openBuilding } from "./helpers.js";
 
 test.use({ channel: "chrome" });
 
-test("reaches the floor map with estimated users and room reviews", async ({
+test("reaches the floor map and room reviews", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -14,7 +14,9 @@ test("reaches the floor map with estimated users and room reviews", async ({
 
   await expect(page.locator(".scene")).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
-  await expect(page.locator(".walkers").first()).toBeVisible();
+  // Occupancy stays in the data and the pin's name, without drawn figures.
+  await expect(page.locator(".walkers, .walker, .walker-key")).toHaveCount(0);
+  await expect(page.locator(".pin").filter({ hasText: "5154" })).toHaveAttribute("aria-label", /人/);
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);

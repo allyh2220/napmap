@@ -1,0 +1,143 @@
+/* Search on the campus map: one small bar above the map. */
+.mapSearch {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 380px);
+}
+.searchBar {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 0 0 14px;
+  border-radius: 22px;
+  background: #fffdf5;
+  color: var(--green);
+  box-shadow: 0 1px 6px #103e3130;
+}
+.searchBar:focus-within {
+  box-shadow:
+    0 0 0 2px var(--dot),
+    0 2px 10px #103e3130;
+}
+.searchBar > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.3;
+}
+.searchBar input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  /* 16px keeps iPhones from zooming into the page. */
+  font-size: 16px;
+}
+.searchBar input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  font-size: 15px;
+}
+.searchBar button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}
+.searchBar button svg {
+  width: 16px;
+  height: 16px;
+}
+.mapSearch ul {
+  margin: 6px 0 0;
+  padding: 5px;
+  max-height: min(268px, 38svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: 16px;
+  background: #fffdf5;
+  box-shadow: 0 4px 18px #103e3133;
+}
+.mapSearch li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 5px 9px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.mapSearch li[aria-selected="true"] {
+  background: #e9f2e2;
+}
+.mapSearch li i {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--mint);
+  color: var(--green);
+}
+.mapSearch li.locked i {
+  background: var(--shut);
+  color: var(--muted);
+}
+.mapSearch li i svg {
+  width: 16px;
+  height: 16px;
+}
+.mapSearch li span {
+  min-width: 0;
+}
+.mapSearch strong,
+.mapSearch small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapSearch strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.mapSearch small {
+  font-size: 13px;
+}
+.mapSearch .nothing {
+  color: var(--muted);
+  cursor: default;
+}
+.mapSearch ~ .where {
+  top: 62px;
+  padding: 6px 13px;
+  font-size: 13px;
+}
+/* A building found by search. */
+.place.found.locked .pinDot {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+.place.found.locked .placeName {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.pickCard .otherName {
+  color: var(--muted);
+}
+.pickCard .closedTo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pickCard .closedTo svg {
+  width: 15px;
+  height: 15px;
+}
