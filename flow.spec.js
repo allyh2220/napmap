@@ -157,7 +157,6 @@ test("the rest timer counts down outside the app", async ({ page }) => {
   expect(await player()).toMatch(/^休息到 \d\d:\d\d$/);
   await page.locator('[data-place="pd"]').focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", {name:"看樓層圖"}).click();
   await page.locator(".headerTimer").click();
   await page.getByRole("button", { name: "結束計時" }).click();
   await expect(page).toHaveTitle("napmap · NCKU");

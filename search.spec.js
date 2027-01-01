@@ -134,7 +134,6 @@ test("animals leave taps to the map and stay off the floor plans", async ({ page
   expect(await page.locator(".strollers").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
   await page.locator('[data-place="pd"]').focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", {name:"看樓層圖"}).click();
   await expect(page.locator(".floorView")).toBeVisible();
   await expect(page.locator(".strollers")).toHaveCount(0);
 });
@@ -143,7 +142,6 @@ test("floor plans have symbols and rooms, but no chairs or figures", async ({ pa
   await start(page);
   await page.locator('[data-place="pd"]').focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", {name:"看樓層圖"}).click();
   for (const [floor, stairs, pins] of [["5F", 2, 6], ["6F", 3, 1], ["1F", 2, 2]]) {
     await page.getByRole("button", { name: floor }).click();
     await expect(page.locator(".pin")).toHaveCount(pins);

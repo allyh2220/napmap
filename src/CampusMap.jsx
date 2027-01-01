@@ -273,12 +273,8 @@ export default function CampusMap({
     if (!p.locked) {
       tell(null);
       if (p.id === "pd") {
-        if (picked === p.id && !found) return goIn(p);
         clearTimeout(door.current);
-        showAll(false);
-        pickPlace(p.id);
-        map.centre({ x: p.x, y: p.y, up: roofOf(p.id) / 2 }, 96, 520);
-        return;
+        return enter(p.room?.floor ?? p.floor, p.room?.id);
       }
       if (p.floor != null) return goIn(p);
       showAll(false);

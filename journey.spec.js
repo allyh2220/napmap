@@ -1,15 +1,13 @@
 import {test, expect} from "@playwright/test";
 import {signIn,openCampus} from "./helpers.js";
 test.use({channel:"chrome"});
-for(const width of [483,1200]) test("two-step building entry and report "+width,async({page},info)=>{
+for(const width of [483,1200]) test("one tap building entry and report "+width,async({page},info)=>{
  await page.setViewportSize({width,height:756});
  await page.clock.install({time:new Date("2026-12-15T06:00:00Z")});
  await signIn(page);
  await page.goto("http://127.0.0.1:5173");
  await openCampus(page);
  const pin=page.locator('[data-place="pd"] .pinDot');
- await pin.click();
- await expect.poll(async()=>Number((await page.locator(".campusMap").getAttribute("viewBox")).split(" ")[2])).toBeLessThan(100);
  await page.screenshot({path:info.outputPath("atlas.png")});
  await pin.click();
  await expect(page.locator(".scene")).toBeVisible();
