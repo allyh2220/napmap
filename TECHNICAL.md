@@ -28,7 +28,7 @@ npm run dev
 ## 分工與資料契約
 
 - src/main.jsx 管理選取、語言、角色、對話框及共用狀態。src/style.css 的 :root 管理設計變數。各元件與檔名對應。
-- 地圖組可替換 src/InteractiveMap.jsx 的 default export，接收 spaces（已依權限與樓層篩選）、selected（ID）、onSelect(id)、floor、h、t(中,英)。每個已知有人數的空間最多顯示 3 個移動小人，依回報人數或席位差估算，並非即時定位。請維持按鈕或鍵盤操作入口。新增空間的座標配置目前在 ReportForm.jsx。
+- 地圖組可替換 src/InteractiveMap.jsx 的 default export，接收 spaces（已依權限與樓層篩選）、selected（ID）、onSelect(id)、floor、h、t(中,英)。人數僅保留於資料與圖釘的無障礙名稱，不再繪製小人。請維持按鈕或鍵盤操作入口。新增空間的座標配置目前在 ReportForm.jsx。
 - src/spaces.json 為陣列。id 是穩定且唯一的字串，name 為 [繁中,英文]，floor 為 1、5、6 或 0（榕園），x/y 為從左上角起算的百分比。seats 是總席數，free 是估計空位，temp 為攝氏度，noise 和 privacy 採 0 低、1 中、2 高，score 為 1–5 星。access 為 all 或 icid，open 含起始整點，close 不含結束整點，24 代表當天結束。simulated 固定 true，source 為 demo 或 student，at 為 ISO 8601。
 - src/model.js 的 repository.load/save 讀寫 {spaces,reports,sessions}。一般回報是空間快照加 note，安全回報為 {id,safety:true,note,at}，計時為 {id,minutes,at}，計時 at 採 Unix 毫秒。localStorage 限相同瀏覽器、設定檔及來源，無跨裝置同步。角色僅模擬，勿填個資。導入資料庫時將 load 改為非同步初始化，save 拆成新增空間、回報、計時事件，伺服器需驗證身分、權限與欄位，交易更新空位並以空間 ID 關聯事件。
 - rank 先限制權限已篩選的候選、空位、環境與完整休息時段，再按評分、噪音、隱私與溫度加權。10 分鐘內優先目前樓層，不計 GPS 或步行時間。
@@ -45,7 +45,7 @@ Vite 將 POST /api/recommend 代理到 127.0.0.1:8787 的 server.mjs。JSON 請�
 
 ## 驗證與協作
 
-安裝 Google Chrome，保持 5173 的 Vite 執行，在另一終端執行 npx playwright test map.spec.js。此測試涵蓋直接開啟地圖、手機寬度、使用者小人及評價。npm run build 產生 dist 靜態檔。建議每項功能各開 Git 分支，保留 package-lock.json，合併前跑兩項驗證。請勿分享 node_modules 或 .env。
+安裝 Google Chrome，保持 5173 的 Vite 執行，在另一終端執行 npx playwright test map.spec.js。此測試涵蓋直接開啟地圖、手機寬度及評價。npm run build 產生 dist 靜態檔。建議每項功能各開 Git 分支，保留 package-lock.json，合併前跑兩項驗證。請勿分享 node_modules 或 .env。
 
 ## 5F 與 6.5 樓實查
 
@@ -95,3 +95,27 @@ PA-006 的 possibleRoom 表示學生提供的待核實地點。5153 週三 08:40
 點空間星等讀取完整列表。src/Reviews.jsx 整合一般回報、離場問卷及留言，安全回報獨立顯示。詳情預覽有幫助票數最高的兩筆，同票看時間。星等平均只採有評分的項目，包含標示為模擬的範例；沒有評分時顯示空間預設值。留言不改寫空位或推薦模型。hr1.reports 存新評價，hr1.likes 依留言識別碼記錄本機是否投票，重按可取消。6.5F、Open Space、榕園樹蔭附示範留言與票數。發佈靜態版仍不跨裝置分享。
 
 繁中入口標題使用粉圓 Huninn 400 的本機字元子集，授權見 public/fonts/Huninn-OFL.txt。修改標題時可更新字元子集。打包靜態站時請包含 dist/fonts。
+
+
+## 匿名統計與學期報告
+
+- 使用者在首次設定第 4 步或選單「分享匿名統計」選擇是否分享，無預設值。未同意時不記錄；改為不分享會刪除本機紀錄。
+- src/usage.js 的 count() 將紀錄存入 localStorage 的 napmap-usage：{share, entries}。欄位為 kind、at（台灣日期與小時）及 space、campus、minutes、score、feel、missing。不含姓名、頭像、學院、定位或文字。
+- kind：search（missing 表示沒有空間符合的需求）、view、arrive、leave、timer、feedback、safety、idea。
+- src/Report.jsx 以 summarise() 從紀錄計算報告。src/sampleUsage.js 產生固定的模擬紀錄，不與真實紀錄混合。
+- 目前沒有上傳。接上資料庫時，在 count() 寫入後傳送同一筆紀錄，並更新 ShareChoice 的說明文字。「小於 5 筆不顯示」需在資料庫端執行；若只隱藏一格，仍可由總數推算，須一併處理。
+- 紀錄以次數計算，無法得知不同人數。
+
+## 3D 校園地圖 / 3D campus map
+
+- `src/CampusMap.jsx` 仍負責圖釘、GPS、推薦與面板；`src/map3d/Stage.jsx` 在其下方顯示 three.js 模型。兩者共用 `src/map3d/projection.js` 的固定斜角正投影，因此永遠對齊。
+- `campusGeo.json`: footprints, storeys, roads, paths, trees and entrances from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; keep the credit on the map). Coordinates are map units, converted with `toMap` in `campus.js`.
+- `campusScene.js` builds the campus, `gardenScene.js` builds Rongyuan from the layout in `gardenPlan.js`, `kit.js` holds shared materials, trees, benches and people.
+- `landmarks.js` links places to footprints and holds the height rule. Storeys missing in OpenStreetMap are guessed there by building type. `roofs.js` sets the height each pin stands at: update it together with a building's storeys.
+- `layout.js` keeps pins and names apart. Detail fades in while zooming: see `view()` in `campusScene.js`.
+- Without WebGL the flat map and the drawn garden are shown instead.
+- Tests: `npx playwright test map3d.spec.js` with the dev server running.
+- Search: `src/MapSearch.jsx`. Names, abbreviations and English names are in `src/campusNames.js`; English names marked `*` there are our own translation and need checking. `map3d/finder.js` finds the footprint.
+- Animals: `map3d/strollers.js` moves up to five decorative animals (`animals.js`) along the campus paths. `walkways.js` leaves out every point that is near or hidden by a building, tree or water. They stand for nobody and use no occupancy or location data. They keep away from pins, names and buttons, stop when the page is hidden, and stand still when the phone asks for less motion.
+- Floor plans use line symbols for restrooms and stairs: `PlanIcon` in `InteractiveMap.jsx`.
+- Weather: `src/weather.js` asks Open-Meteo (free for non-commercial use, no key, CC BY 4.0: keep the credit) for the campus every 15 minutes. `limits` holds when wind and heat are shown. `src/Weather.jsx` draws rain, wind and heat on the campus map and in the garden only. Demo weather: map options on any floor plan.

@@ -1,0 +1,248 @@
+/* Building interior: fills the screen between the title and the legend. */
+#root:has(> .floorView) {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+#root:has(> .floorView) > header {
+  flex: none;
+}
+.live.visitbar {
+  flex: none;
+  padding: 8px 12px 8px 16px;
+  border-width: 0 0 1px;
+}
+.live b {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  line-height: 1.25;
+}
+.live b small {
+  font-weight: 500;
+}
+/* The countdown sits in the middle of the header on every map. */
+header .flex:has(.headerTimer) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+header .flex:has(.headerTimer) > .brand {
+  justify-self: start;
+}
+header .flex:has(.headerTimer) > .tools {
+  justify-self: end;
+  flex-wrap: nowrap;
+}
+.headerTimer {
+  min-height: 44px;
+  padding: 8px 14px;
+  gap: 7px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .headerTimer {
+    padding: 8px 9px;
+    font-size: 15px;
+  }
+  .live.visitbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .live.visitbar button {
+    padding: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+.floorView {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.floorView > * {
+  flex: none;
+}
+.floorBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px 6px 6px;
+  background: #fffdf5;
+  border-bottom: 1px solid var(--line);
+}
+.floorBar h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.toCampus,
+.floorView .map-options summary {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: none;
+  color: var(--green);
+  cursor: pointer;
+  list-style: none;
+}
+.toCampus svg {
+  width: 24px;
+  height: 24px;
+}
+.floorView .map-options summary::-webkit-details-marker {
+  display: none;
+}
+.floorView .map-options summary:hover {
+  background: var(--mint);
+}
+.floorView .map-options {
+  position: relative;
+}
+.floorView .map-options-panel {
+  position: absolute;
+  width: max-content;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  padding: 12px;
+  background: #fffef8;
+  border-radius: 14px;
+  box-shadow: 0 2px 14px #103e3140;
+}
+.live.visitbar,
+.floorView > aside,
+.floorView > .night {
+  margin: 0;
+  border-radius: 0;
+}
+.floorView > .floorMap {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+}
+.floorView .scene,
+.floorView .scene:has(.officeLabel),
+.floorView .scene:has(.pending) {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: hidden;
+  container-type: size;
+  background: #e6eddf;
+}
+.floorView .scroll {
+  overflow: hidden;
+}
+/* Wide screens: keep the plan's proportions. */
+.floorView .plan {
+  width: min(100%, 165cqh);
+  height: 100%;
+  margin: auto;
+}
+/* Garden: true proportions, with the banyan and its bench in the middle. */
+.floorView.outside .plan {
+  --size: min(100cqw / 540, 100cqh / 400);
+  position: absolute;
+  left: calc(50cqw - 362 * var(--size));
+  top: calc(50cqh - 250 * var(--size));
+  width: calc(800 * var(--size));
+  height: calc(520 * var(--size));
+  margin: 0;
+}
+.floorView.outside .plan > svg {
+  overflow: visible;
+}
+.floorView.outside .scroll {
+  position: relative;
+}
+.planIcon {
+  fill: none;
+  stroke: #2f5a4a;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.floorView .plan text,
+.floorView .planIcon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--label-x, 1), var(--label-y, 1));
+}
+.floors {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: #fffdf5;
+  box-shadow: 0 1px 6px #103e3140;
+}
+.floors button {
+  width: 42px;
+  height: 44px;
+  padding: 0;
+  border-radius: 11px;
+}
+.floorView footer {
+  min-height: 0;
+  gap: 5px 14px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: #fffdf5;
+  border-top: 1px solid var(--line);
+}
+.floorView footer small {
+  flex-basis: 100%;
+  text-align: center;
+}
+@media (max-width: 730px) {
+  /* Crop the empty strip left of the building; the floors sit on the right. */
+  .floorView:not(.outside) .plan {
+    width: 110%;
+    margin-left: -12%;
+  }
+}
+/* "Set a rest timer" needs more room than "Report". */
+.detail .actions button {
+  flex: 1 1 auto;
+  padding-inline: 12px;
+}
+/* The 3D garden comes into focus from the campus map. */
+.floorView.outside .stage.ready {
+  animation: arrive 0.45s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floorView.outside .stage.ready {
+    animation: none;
+  }
+}
+.plan > .branches {
+  opacity: 0.75;
+  pointer-events: none;
+}
+.floorView.outside .scene {
+  background: #d3e3b4;
+}

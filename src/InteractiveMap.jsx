@@ -1,8 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  Plus,
-  Minus,
-  Maximize,
   Armchair,
   Trees,
   BookOpen,
@@ -10,6 +7,10 @@ import {
   Lock,
 } from "lucide-react";
 import { available } from "./model";
+import { StatusMark, statuses } from "./Status";
+import Stage from "./map3d/Stage";
+import { WeatherScene, WeatherSign } from "./Weather.jsx";
+import { canopy, edge, paths, woods } from "./map3d/gardenPlan.js";
 function Tree({ x, y, r = 28 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${r / 30})`}>
@@ -34,21 +35,63 @@ export default function InteractiveMap({
   floor,
   h,
   t,
+  weather,
 }) {
-  const [z, zoom] = useState(1);
+  const plan = useRef(null);
+  // The plan stretches to fill the screen; keep its labels in proportion.
+  useEffect(() => {
+    const watch = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+      const x = width / 800,
+        y = height / 520,
+        size = Math.min(1, Math.max(0.72, x));
+      plan.current?.style.setProperty("--label-x", size / x);
+      plan.current?.style.setProperty("--label-y", size / y);
+    });
+    watch.observe(plan.current);
+    return () => watch.disconnect();
+  }, []);
+  // The garden is a 3D scene, seen through the same window as the drawing.
+  const [flat, fallBack] = useState(false),
+    [view, setView] = useState(null),
+    [ready, setReady] = useState(false);
+  const deep = !floor && !flat;
+  useEffect(() => {
+    if (!deep) return;
+    const fit = () => {
+      if (!plan.current) return;
+      const p = plan.current.getBoundingClientRect(),
+        s = plan.current.closest(".scene").getBoundingClientRect(),
+        unit = 800 / p.width;
+      if (p.width) setView([(s.x - p.x) * unit, (s.y - p.y) * unit, s.width * unit, s.height * unit]);
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(plan.current);
+    watch.observe(plan.current.closest(".scene"));
+    return () => watch.disconnect();
+  }, [deep]);
   return (
     <div className="scene">
+      {deep && view && (
+        <Stage name="garden" box={view} onState={(s) => (s === "failed" ? fallBack(true) : setReady(true))} />
+      )}
+      {/* Weather only matters outdoors. */}
+      {!floor && <WeatherScene now={weather} />}
+      {!floor && <WeatherSign now={weather} t={t} />}
       <div className="scroll">
-        <div
-          className="plan"
-          style={{ width: z * 100 + "%", height: z * 100 + "%" }}
-        >
+        <div className="plan" ref={plan}>
           {floor > 2 ? (
             <StudyPlan floor={floor} t={t} />
           ) : floor ? (
             <GroundPlan t={t} />
           ) : (
-            <Garden />
+            <>
+              {flat && <Garden />}
+              {deep && ready && (
+                <svg className="branches" viewBox="0 0 800 520" aria-hidden="true">
+                  <Branches />
+                </svg>
+              )}
+            </>
           )}
           {floor === 6 &&
             offices.map(({ room, x, y, w, h }) => (
@@ -84,47 +127,32 @@ export default function InteractiveMap({
               (s.seats != null && s.free != null
                 ? Math.max(0, s.seats - s.free)
                 : null);
-            const walkers =
-              occupied == null ? 0 : Math.min(3, Math.ceil(occupied / 2));
+            const status = (s.blocked
+              ? "reserved"
+              : s.reviewIn === 0 || s.free == null
+              ? "pending"
+              : available(s, h)
+              ? s.free <= 2
+              ? "low"
+              : ""
+              : "full");
             return (
               <button
                 key={s.id}
                 className={
                   "pin " +
-                  (s.blocked
-                    ? "reserved"
-                    : s.reviewIn === 0 || s.free == null
-                      ? "pending"
-                      : available(s, h)
-                        ? s.free <= 2
-                          ? "low"
-                          : ""
-                        : "full") +
+                  status +
                   (selected === s.id ? " active" : "")
                 }
                 style={{ left: s.x + "%", top: s.y + "%" }}
-                aria-label={`${t(...s.name)} · ${
+                aria-label={`${t(...s.name)} · ${t(...statuses[status].name)} · ${
                   occupied == null
                     ? t("人數待確認", "occupancy unverified")
                     : occupied + " " + t("人", "people")
                 }`}
                 onClick={() => onSelect(s.id)}
               >
-                {walkers > 0 && (
-                  <span className="walkers" aria-hidden="true">
-                    {Array.from({ length: walkers }, (_, i) => (
-                      <svg
-                        key={i}
-                        className="walker"
-                        viewBox="0 0 16 22"
-                        style={{ "--walker-delay": `${i * -0.22}s` }}
-                      >
-                        <circle cx="8" cy="4" r="3" />
-                        <path d="M8 8v5m0-4-4 3m4-3 4 3M8 13l-3 6m3-6 4 6" />
-                      </svg>
-                    ))}
-                  </span>
-                )}
+                <StatusMark status={status} />
                 <i>
                   <Icon size={21} />
                 </i>
@@ -147,19 +175,6 @@ export default function InteractiveMap({
           })}
         </div>
       </div>
-      <div className="zoom">
-        {[Plus, Minus, Maximize].map((Icon, i) => (
-          <button
-            key={i}
-            aria-label={["Zoom in", "Zoom out", "Reset"][i]}
-            onClick={() =>
-              zoom(i === 2 ? 1 : Math.max(1, Math.min(2, z + (i ? -0.5 : 0.5))))
-            }
-          >
-            <Icon size={17} />
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -179,6 +194,26 @@ const offices = [
     h: 92,
   })),
 ];
+// Line symbols for restrooms and stairs, as on architectural drawings. The name
+// is kept for screen readers.
+const symbols = {
+  wc: {
+    name: ["洗手間", "Restroom"],
+    d: "M0-15V15M-12-9.500a3 3 0 1 0 .01 0M-15.500-1.500h7V6h-1.700v8.500h-3.600V6h-1.700ZM12-9.500a3 3 0 1 0 .01 0M10.300-1.500h3.400L17 7.500h-3v7h-4v-7H7Z",
+  },
+  stairs: {
+    name: ["樓梯", "Stairs"],
+    d: "M-16 13H16V-11H9.600V-5H3.200V1H-3.200V7H-9.600V13M-15.500 1L-3-10.500M-8.700-11H-2.500V-4.800",
+  },
+};
+function PlanIcon({ kind, x, y, t }) {
+  const { name, d } = symbols[kind];
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path className={"planIcon " + kind} d={d} role="img" aria-label={t(...name)} />
+    </g>
+  );
+}
 function StudyPlan({ floor, t }) {
   const five = floor === 5;
   const box = (x, y, w, h, label, color = "#d5e8dc") => (
@@ -189,15 +224,19 @@ function StudyPlan({ floor, t }) {
         stroke="#567669"
         strokeWidth="3"
       />
-      <text
-        x={x + w / 2}
-        y={y + h / 2 + 6}
-        textAnchor="middle"
-        fill="#516764"
-        fontSize="18"
-      >
-        {label}
-      </text>
+      {React.isValidElement(label) ? (
+        React.cloneElement(label, { x: x + w / 2, y: y + h / 2 })
+      ) : (
+        <text
+          x={x + w / 2}
+          y={y + h / 2 + 6}
+          textAnchor="middle"
+          fill="#516764"
+          fontSize="18"
+        >
+          {label}
+        </text>
+      )}
     </g>
   );
   return (
@@ -205,7 +244,7 @@ function StudyPlan({ floor, t }) {
       <defs>
         <pattern id="steps" width="10" height="8" patternUnits="userSpaceOnUse">
           <rect width="10" height="8" fill="#ffdab1" />
-          <path d="M0 0H10" stroke="#ef8652" strokeWidth="2" />
+          <path d="M0 0H10" stroke="#ef8652" strokeOpacity=".6" strokeWidth="2" />
         </pattern>
       </defs>
       <rect width="800" height="520" fill="#e6eddf" />
@@ -219,11 +258,11 @@ function StudyPlan({ floor, t }) {
         stroke="#758982"
         strokeWidth="6"
       />
-      {box(105, 20, 289, 50, "WC", "#e9eee1")}
+      {box(105, 20, 289, 50, <PlanIcon kind="wc" t={t} />, "#e9eee1")}
       {box(394, 20, 113, 50, t("電梯", "Lift"), "#e9eee1")}
       {box(507, 20, 178, 50, t("茶水間", "Pantry"), "#e9eee1")}
-      {box(105, 70, 305, 49, t("樓梯", "Stairs"), "url(#steps)")}
-      {box(510, 70, 175, 113, t("樓梯", "Stairs"), "url(#steps)")}
+      {box(105, 70, 305, 49, <PlanIcon kind="stairs" t={t} />, "url(#steps)")}
+      {box(510, 70, 175, 113, <PlanIcon kind="stairs" t={t} />, "url(#steps)")}
       {five ? (
         <>
           {box(105, 239, 305, 104)}
@@ -243,7 +282,7 @@ function StudyPlan({ floor, t }) {
         <>
           {offices.map(({ x, y, w, h }) => box(x, y, w, h, "", "#e9e7df"))}
           {box(551, 183, 142, 220, "", "#cddfc7")}
-          {box(551, 403, 142, 91, t("樓梯", "Stairs"), "url(#steps)")}
+          {box(551, 403, 142, 91, <PlanIcon kind="stairs" t={t} />, "url(#steps)")}
           {box(337, 459, 188, 44, "", "url(#steps)")}
         </>
       )}
@@ -275,44 +314,36 @@ function GroundPlan({ t }) {
             strokeWidth="5"
           />
           <path d="M340 110v46" stroke="#fffdf6" strokeWidth="7" />
-          {[30, 90, 150, 210, 270].map((x) => (
-            <g key={x}>
-              {[30, 78, 126].map((y) => (
-                <g key={y}>
-                  <rect
-                    x={x}
-                    y={y}
-                    width="41"
-                    height="17"
-                    rx="4"
-                    fill="#dab98e"
-                  />
-                </g>
-              ))}
-            </g>
-          ))}
         </g>
       ))}
       <g fontSize="21" textAnchor="middle" fill="#48645b">
-        <text x="197" y="58">
-          WC
-        </text>
-        <text x="361" y="58">
-          {t("樓梯", "Stairs")}
-        </text>
         <text x="573" y="58">
           {t("電梯", "Lift")}
         </text>
         <text x="571" y="248">
           {t("走廊", "Hall")}
         </text>
-        <text x="389" y="484">
-          {t("樓梯", "Stairs")}
-        </text>
       </g>
+      <PlanIcon kind="wc" x={197} y={51} t={t} />
+      <PlanIcon kind="stairs" x={361} y={51} t={t} />
+      <PlanIcon kind="stairs" x={389} y={477} t={t} />
     </svg>
   );
 }
+// The banyan's limbs, seen through its leaves.
+const Branches = () =>
+  Array.from({ length: 12 }, (_, i) => (
+    <path
+      key={i}
+      d={`M350 229 Q${300 + 60 * Math.cos(i)} ${220 + 60 * Math.sin(i)} ${350 + 169 * Math.cos(i * 2.4)} ${230 + 107 * Math.sin(i * 2.4)}`}
+      stroke="#476239"
+      opacity=".28"
+      strokeWidth="7"
+      strokeLinecap="round"
+      fill="none"
+    />
+  ));
+// Shown instead of the 3D garden on phones without WebGL.
 function Garden() {
   return (
     <svg viewBox="0 0 800 520" preserveAspectRatio="none">
@@ -347,29 +378,25 @@ function Garden() {
           ))}
         </g>
       </defs>
-      <rect width="800" height="520" fill="url(#grass)" />
+      <rect x="-700" y="-700" width="2200" height="1920" fill="url(#grass)" />
       <path
-        d="M-15 142Q160 -22 535 80T841 39M-30 334Q380 618 840 330"
+        d={paths.join("")}
         fill="none"
         stroke="#efe4c9"
         strokeWidth="50"
       />
-      {Array.from({ length: 19 }, (_, i) => (
-        <Tree
-          key={i}
-          x={(i * 103) % 810}
-          y={i % 2 ? 501 : 12}
-          r={29 + (i % 4) * 8}
-        />
+      {woods.map((tree) => (
+        <Tree key={tree.x + ":" + tree.y} {...tree} />
+      ))}
+      {edge.map((tree, i) => (
+        <Tree key={i} {...tree} />
       ))}
       <ellipse cx="364" cy="244" rx="245" ry="157" fill="#47603833" />
-      {Array.from({ length: 28 }, (_, i) => {
-        const a = i * 2.4,
-          r = i < 17 ? 1 : 0.55;
+      {canopy.map(({ i, x, y }) => {
         return (
           <g
             key={i}
-            transform={`translate(${345 + Math.cos(a) * 181 * r} ${227 + Math.sin(a) * 104 * r})`}
+            transform={`translate(${x} ${y})`}
           >
             <circle
               r={63 + (i % 5)}
@@ -379,16 +406,7 @@ function Garden() {
           </g>
         );
       })}
-      {Array.from({ length: 12 }, (_, i) => (
-        <path
-          key={i}
-          d={`M350 229 Q${300 + 60 * Math.cos(i)} ${220 + 60 * Math.sin(i)} ${350 + 169 * Math.cos(i * 2.4)} ${230 + 107 * Math.sin(i * 2.4)}`}
-          stroke="#476239"
-          opacity=".28"
-          strokeWidth="7"
-          fill="none"
-        />
-      ))}
+      <Branches />
       <use href="#bench" transform="translate(546 330) rotate(-12)" />
     </svg>
   );

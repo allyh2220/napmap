@@ -180,7 +180,7 @@ export default function SpaceCard({
                 : t("課程優先", "Reserved")
               : available(s, h) ||
                   (visit?.id === s.id && h >= s.open && h < s.close)
-                ? t("開始休息", "Rest")
+                ? t("設定休息計時器", "Set a rest timer")
                 : s.free == null
                   ? t("待確認", "Unknown")
                   : s.free

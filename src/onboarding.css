@@ -1,0 +1,255 @@
+.onboarding {
+  width: min(430px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100svh - 24px);
+  padding: 12px 18px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: #fffdf5;
+  color: var(--ink);
+  overflow: hidden;
+}
+.onboarding[open] {
+  display: flex;
+  flex-direction: column;
+}
+.onboarding::backdrop {
+  background: #103e3199;
+}
+.stepBar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 44px;
+  text-align: center;
+  color: var(--muted);
+}
+.stepBar button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  background: none;
+  color: var(--ink);
+}
+.stepBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -18px;
+  padding: 0 18px 4px;
+}
+.stepBody h2 {
+  margin: 4px 0 4px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.stepBody p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.animals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.animals button {
+  width: calc((100% - 16px) / 3);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 4px 12px;
+  border-radius: 18px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 0 var(--green);
+}
+.animals .avatar {
+  width: 78px;
+  height: 78px;
+}
+.animals button[aria-pressed="true"] {
+  background: var(--apricot);
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+.petName {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.petName input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+.faculties > button {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  justify-content: space-between;
+  text-align: left;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+.faculties > button[aria-pressed="true"] {
+  background: var(--mint);
+  font-weight: 700;
+}
+.faculties .chips {
+  align-items: center;
+  padding: 8px 12px 12px;
+}
+.faculties .chips span {
+  margin-right: 4px;
+}
+/* Needs: the rows of the space details, each with a slider. */
+.need {
+  padding: 9px 0 5px;
+  border-top: 1px solid #e3e8dc;
+}
+.need .line {
+  min-height: 30px;
+  border: 0;
+  font-size: 15px;
+}
+.need .line label {
+  flex: 1;
+  display: block;
+}
+.need output {
+  color: var(--ink);
+  font-weight: 650;
+}
+.need.any output {
+  color: var(--muted);
+  font-weight: 400;
+}
+.need .reset {
+  width: 36px;
+  height: 36px;
+  margin: -3px -9px -3px -8px;
+  padding: 0;
+  background: none;
+}
+.need .reset svg {
+  width: 16px;
+  height: 16px;
+}
+.need input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.need input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--green) 0 0) 0 / var(--fill) 100% no-repeat
+    var(--mint);
+}
+.need input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--green) 0 0) 0 / var(--fill) 100% no-repeat
+    var(--mint);
+}
+.need input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border: 3px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 1px 5px #103e3160;
+}
+.need input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 1px 5px #103e3160;
+}
+.need.any input {
+  --fill: 0% !important;
+}
+.need.any input::-webkit-slider-thumb {
+  background: #9db0a4;
+}
+.need.any input::-moz-range-thumb {
+  background: #9db0a4;
+}
+.need input:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -2px;
+}
+.chips {
+  align-items: center;
+  padding: 8px 12px 12px;
+}
+.faculties .chips span {
+  margin-right: 4px;
+}
+.need {
+  margin: 0 0 11px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.need legend {
+  padding: 0;
+  margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 21px;
+  background: var(--mint);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+}
+.chips button[aria-pressed="true"] {
+  background: var(--green);
+  color: #fff;
+}
+.stepNext {
+  flex: none;
+  min-height: 50px;
+  margin-top: 12px;
+}
+.meButton {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--mint);
+}
+header .tools .meButton .avatar {
+  display: block;
+  width: 34px;
+  height: 34px;
+}

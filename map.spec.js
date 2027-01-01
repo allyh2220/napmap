@@ -1,20 +1,22 @@
 import { test, expect } from "@playwright/test";
+import { signIn, openBuilding } from "./helpers.js";
 
 test.use({ channel: "chrome" });
 
-test("opens to the map with estimated users and room reviews", async ({
+test("reaches the floor map and room reviews", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install({ time: new Date("2026-12-15T06:00:00Z") });
-  await page.goto(process.env.NAP_URL || "http://127.0.0.1:5173");
-  await page.locator(".begin").click();
-  await page.locator(".journey .primary").click();
-  await page.locator(".beacon").first().click();
+  await signIn(page);
+  await page.goto("http://127.0.0.1:5173");
+  await openBuilding(page);
 
   await expect(page.locator(".scene")).toBeVisible();
   await expect(page.locator(".welcome")).toHaveCount(0);
-  await expect(page.locator(".walkers").first()).toBeVisible();
+  // Occupancy stays in the data and the pin's name, without drawn figures.
+  await expect(page.locator(".walkers, .walker, .walker-key")).toHaveCount(0);
+  await expect(page.locator(".pin").filter({ hasText: "5154" })).toHaveAttribute("aria-label", /人/);
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);

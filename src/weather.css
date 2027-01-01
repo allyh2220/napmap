@@ -1,0 +1,90 @@
+/* Weather on the campus map and in the garden: a small label and one quiet
+   drawing in the corner. */
+.weather {
+  position: absolute;
+  top: 122px;
+  right: 14px;
+  display: flex;
+  pointer-events: none;
+}
+.outside .weather {
+  top: 10px;
+}
+.sky {
+  width: 60px;
+  height: 53px;
+  overflow: visible;
+}
+.sky path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sky .cloud {
+  fill: #fbfbf4;
+  stroke: #c3d0c6;
+  stroke-width: 1.2;
+}
+.sky .drops,
+.sky .gust {
+  fill: none;
+  stroke: #8fada2;
+  stroke-width: 2;
+}
+.sky .gust {
+  stroke: #fbfbf4;
+  filter: drop-shadow(0 0 0.8px #5f8f80);
+}
+.sky .sun {
+  fill: #ffd79a;
+}
+.sky .halo {
+  fill: #ffd79a4d;
+}
+.weatherSign {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  padding: 4px 10px 4px 8px;
+  border-radius: 14px;
+  background: #fffdf5e6;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.weatherSign svg {
+  width: 15px;
+  height: 15px;
+}
+.restPanel > .weatherSign {
+  position: absolute;
+  left: 12px;
+  bottom: calc(100% + 10px);
+}
+.scene > .weatherSign {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  top: 12px;
+}
+.credit {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky .drops {
+    animation: drip 2.4s ease-in infinite;
+  }
+  .sky.wind {
+    animation: sway-by 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes drip {
+  0% { transform: translateY(-5px); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+@keyframes sway-by {
+  to { transform: translateX(-7px); }
+}

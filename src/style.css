@@ -230,51 +230,6 @@ dialog {
 .zoom {
   box-shadow: 0 3px 9px #34463830;
 }
-.walkers {
-  position: absolute;
-  top: -17px;
-  right: -11px;
-  z-index: 2;
-  display: flex;
-  gap: 1px;
-  pointer-events: none;
-  animation: wander 1.8s ease-in-out infinite alternate;
-}
-.walker {
-  width: 14px;
-  height: 20px;
-  color: #ff7636;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-  animation: walk 0.62s ease-in-out infinite alternate;
-  animation-delay: var(--walker-delay, 0s);
-}
-.walkers .walker:nth-child(2) {
-  color: #397c9b;
-}
-.walkers .walker:nth-child(3) {
-  color: #9a6bba;
-}
-@keyframes walk {
-  to {
-    transform: translateY(-2px) rotate(5deg);
-  }
-}
-@keyframes wander {
-  to {
-    transform: translateX(5px);
-  }
-}
-.walker-key {
-  gap: 5px;
-}
-.walker-key .walker {
-  animation: none;
-}
 .pin i {
   background: var(--dot);
   color: white;
@@ -462,12 +417,6 @@ input[type="checkbox"] {
   }
   .brand {
     font-size: 22px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .walker,
-  .walkers {
-    animation: none;
   }
 }
 @media (max-width: 800px) {
