@@ -1,4 +1,3 @@
-import { demo } from "./demo";
 import {useCloud} from "./cloud";
 import { bookings, dayNumber, dayString } from "./events";
 import { gardenReminder } from "./SafetyAlert";
@@ -44,7 +43,7 @@ import { useWeather } from "./weather.js";
 function App() {
   // "home" (intro, only when the app opens) → "campus" (campus map) → "floor"
   // (floor plan). "report" is the semester report, opened from Data sharing.
-  const [screen, show] = useState(demo ? "campus" : "home");
+  const [screen, show] = useState("home");
   const home = screen === "home";
   const weather = useWeather(!home);
   function visit(next) {

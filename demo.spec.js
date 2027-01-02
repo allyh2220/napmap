@@ -5,6 +5,7 @@ test("demo starts fresh without replacing the usual profile", async ({page})=>{
   const url = process.env.NAPMAP_URL || "http://127.0.0.1:5173/";
   await signIn(page);
   await page.goto(url+"?demo=1");
+  await openCampus(page);
   const next=page.locator(".stepNext");
   await expect(next).toBeDisabled();
   await page.locator(".animals button").last().click();
@@ -16,6 +17,7 @@ test("demo starts fresh without replacing the usual profile", async ({page})=>{
   await next.click();
   await expect(page.locator(".onboarding")).toHaveCount(0);
   await page.reload();
+  await openCampus(page);
   await expect(page.locator(".animals button")).toHaveCount(5);
   await expect(next).toBeDisabled();
   await page.goto(url);
