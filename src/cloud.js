@@ -6,9 +6,9 @@ const db = createClient("https://hozjtthnqlgaoakwjicl.supabase.co",
 let queue = Promise.resolve();
 let retryAfter = 0;
 
-export function useCloud(enabled, visit, animal) {
+export function useCloud(enabled, visit, animal, visible) {
   const [snapshot,set] = useState(null);
-  const [visible,show] = useState(false);
+
   function send(op="read", params={}) {
     queue = queue.then(async () => {
       if (Date.now()<retryAfter) return false;
@@ -51,5 +51,5 @@ export function useCloud(enabled, visit, animal) {
     const handle=setInterval(ping,60000);
     return ()=>{clearInterval(handle);send("leave")};
   },[room,animal]);
-  return {snapshot,send,visible,show};
+  return {snapshot,send};
 }

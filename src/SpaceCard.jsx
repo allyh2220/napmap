@@ -60,10 +60,6 @@ export default function SpaceCard({
         <h2>{t(...s.name)}</h2>
         <small>{review.cloud.snapshot ? t("其他公開報到 "+(s.others?.length || 0)+" 人 · 空位含模擬數據","Other check-ins: "+(s.others?.length || 0)+" · Simulated baseline") : t("本機模式 · 尚未同步","Local mode · Not synced")}</small>
         {s.others?.map((v,i)=>v.animal && <span key={i} style={{display:"inline-block",width:32}}><Avatar kind={v.animal} awake /></span>)}
-        {(review.cloud.snapshot || review.cloud.visible) && <label style={{display:"flex",alignItems:"center",fontSize:14}}>
-          <input type="checkbox" checked={review.cloud.visible} onChange={e=>review.cloud.show(e.target.checked)}/>
-          {t("本次瀏覽時，公開報到空間與動物角色","Show my room and animal during check-ins this session")}
-        </label>}
         <div
           className={
             "status " + (available(s, h) && s.reviewIn !== 0 ? "yes" : "")

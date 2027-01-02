@@ -12,7 +12,7 @@ for(const width of [483,1200]) test("one tap building entry and report "+width,a
  await pin.click();
  await expect(page.locator(".scene")).toBeVisible();
  await page.getByRole("button",{name:"我的選單"}).click();
- await page.locator(".menuPanel button").filter({hasText:"分享匿名統計"}).click();
+ await page.locator(".menuPanel button").filter({hasText:"資料分享"}).click();
  await page.getByRole("button",{name:"看看報告的樣子"}).click();
  await expect(page.locator(".report")).toBeVisible();
  await page.pdf({path:info.outputPath("term.pdf")});

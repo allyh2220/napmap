@@ -56,7 +56,7 @@ function App() {
     [en, lang] = useState(false),
     [profile, know] = useState(readProfile),
     [editing, edit] = useState(null),
-    [share, agree] = useState(() => readUsage().share),
+    [share, agree] = useState(() => readUsage().publicCheckIns ?? false),
     // A new suggestion: placing its pin, then the chosen spot.
     [placing, setPlacing] = useState(null),
     [spot, choose] = useState(null),
@@ -89,7 +89,7 @@ function App() {
     day = new Date(dateIndex * 86400000).getUTCDay(),
     upcoming = bookings(date, minute),
     h = minute / 60;
-  const cloud = useCloud(!home && !!profile, data.visit, profile?.animal);
+  const cloud = useCloud(!home && !!profile, data.visit, profile?.animal, share);
   const list = data.spaces.map(a => {
     const others = cloud.snapshot?.visits.filter(v => v.room === a.id) || [];
     if (!others.length) return a;
@@ -112,7 +112,7 @@ function App() {
       ? t("規劃設計大樓", "Planning & Design") + " " + f + "F"
       : t("榕園", "Banyan Garden");
   const change = (d) => {
-    if (share && readUsage().cloudOptIn && d.visit && d.visit.id !== data.visit?.id && cloud.snapshot)
+    if (share && d.visit && d.visit.id !== data.visit?.id && cloud.snapshot)
       cloud.send("stats",{place:d.visit.id});
     repository.save(d);
     set(d);
@@ -220,7 +220,7 @@ function App() {
   const titles = {
     reviews: t("評價與留言", "Reviews"),
     safety: t("安全資訊", "Safety info"),
-    sharing: t("分享匿名統計", "Data sharing"),
+    sharing: t("資料分享", "Data sharing"),
     history: t("我的休息紀錄", "My rest history"),
     count: t("已確認在場", "Checked in"),
     survey: t("分享休息體驗", "Rate your visit"),

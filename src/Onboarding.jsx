@@ -29,7 +29,7 @@ export default function Onboarding({ t, saved, only, done, close }) {
     [t("你是哪種瞌睡蟲？", "Who are you when you nap?"), t("選一隻動物代表你。", "Pick the animal that stands for you.")],
     [t("你屬於哪個學院？", "Which faculty are you in?"), t("你會看到自己學院的空間，以及所有人都能去的地方。", "You'll see your faculty's spaces, plus the places open to everyone.")],
     [t("你怎麼睡最舒服？", "How do you nap best?"), t("拖動滑桿設定，不在意的可以跳過。", "Move a slider to set it. Skip what doesn't matter.")],
-    [t("一起改善校園休憩空間？", "Help improve rest spaces?"), t("匿名統計會整理成學期報告，提供給成大行政單位。", "Anonymous counts go into a semester report for NCKU's administration.")],
+    [t("資料分享", "Data sharing"), t("要讓其他人看到你報到的空間與動物角色，並分享使用統計嗎？", "Share your check-in room and animal with others and contribute usage statistics?")],
   ];
   return (
     <dialog

@@ -31,7 +31,7 @@ export default function ProfileMenu({ t, profile, rests, ideas, share, choose })
     ["history", <History />, t("我的休息紀錄", "My rest history"), rests ? t(rests + " 次休息", rests + (rests === 1 ? " rest" : " rests")) : t("還沒有紀錄", "Nothing yet")],
     ["suggest", <Lightbulb />, t("推薦空間", "Suggest a space"), ideas ? t("已推薦 " + ideas + " 個", ideas + " suggested") : t("在地圖上標出好地方", "Mark a good spot on the map")],
     ["safety", <ShieldCheck />, t("安全資訊", "Safety info"), t("緊急電話與提醒", "Emergency numbers and tips")],
-    ["sharing", <ChartNoAxesColumn />, t("分享匿名統計", "Data sharing"), share ? t("已開啟", "On") : t("已關閉", "Off")],
+    ["sharing", <ChartNoAxesColumn />, t("資料分享", "Data sharing"), share ? t("已開啟", "On") : t("已關閉", "Off")],
   ];
   return (
     <div className="profileMenu" ref={menu}>

@@ -77,7 +77,7 @@ test("the report fills itself from the entries", async ({ page }) => {
   await openBuilding(page);
   await rest(page);
   await button(page, "我的選單").click();
-  await page.locator(".menuPanel button").filter({ hasText: "分享匿名統計" }).click();
+  await page.locator(".menuPanel button").filter({ hasText: "資料分享" }).click();
   await button(page, "看看報告的樣子").click();
   // Starts with this phone's entries once there are some.
   const row = page.locator(".report tr").filter({ hasText: "規劃設計大樓" });
@@ -97,7 +97,7 @@ test("sharing can be turned off, which deletes the entries", async ({ page }) =>
   await openCampus(page);
   expect(await entries(page)).toHaveLength(1);
   await button(page, "我的選單").click();
-  await page.locator(".menuPanel button").filter({ hasText: "分享匿名統計" }).click();
+  await page.locator(".menuPanel button").filter({ hasText: "資料分享" }).click();
   await button(page, "不分享").click();
   expect(await entries(page)).toEqual([]);
   await page.getByLabel("Close").click();
