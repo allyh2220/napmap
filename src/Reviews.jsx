@@ -102,7 +102,7 @@ const examples = {
     ],
   ],
 };
-export function reviewData(data, s, t) {
+export function reviewData(data, s, t, cloud) {
   const entries = data.reports
     .filter((r) => r.id === s.id && !r.safety)
     .map((r) => ({ ...r, key: r.reviewId || r.id + "@" + r.at }));
@@ -114,7 +114,11 @@ export function reviewData(data, s, t) {
     demo: true,
     at: "2026-12-" + (12 + i) + "T06:00:00Z",
   }));
-  const items = [...entries, ...demos].map((r) => ({
+  const shared = (cloud.snapshot?.reviews || []).filter(r=>r.id===s.id).map(r=>({...r,shared:true}));
+  const items = [...shared,...entries, ...demos].map((r) => cloud.snapshot && (r.shared || r.demo) ? {
+    ...r, liked:!!cloud.snapshot.likes[r.key]?.[1],
+    total:(r.votes||0)+(cloud.snapshot.likes[r.key]?.[0]||0),
+  } : ({
     ...r,
     liked: !!data.likes?.[r.key],
     total: (r.votes || 0) + Number(!!data.likes?.[r.key]),
@@ -123,7 +127,7 @@ export function reviewData(data, s, t) {
   const average = scored.length
     ? (scored.reduce((n, r) => n + r.score, 0) / scored.length).toFixed(1)
     : null;
-  return { items, average };
+  return { items, average, cloud };
 }
 export function ReviewLink({ review, s, t, open }) {
   return (
@@ -142,6 +146,8 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
   const [writing, write] = useState(false);
   const [score, rate] = useState(0);
   const [note, type] = useState("");
+  const [publish, setPublish] = useState(false);
+  const [busy, wait] = useState(false);
   const [sent, confirm] = useState(false);
   const ordered = [...review.items].sort(
     (a, b) =>
@@ -165,7 +171,7 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
             <Star fill="currentColor" />
             {review.average ?? "—"} / 5{" "}
             <small>
-              {t(
+              {review.cloud.snapshot ? t(ordered.length+" 則 · 已連線",ordered.length+" · Online") : t(
                 "共 " + ordered.length + " 則 · 僅本機",
                 ordered.length === 1 ? "1 entry · Local only" : ordered.length + " entries · Local only",
               )}
@@ -183,22 +189,27 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
           </button>
           {writing && (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!score && !note.trim()) return;
-                post({
+                if (busy || (publish && !score)) return;
+                wait(true);
+                const ok = await post({
                   id: s.id,
                   reviewId: crypto.randomUUID?.() ?? Date.now().toString(),
                   at: new Date().toISOString(),
                   comment: true,
                   score: score || null,
                   note: note.trim(),
-                });
+                },publish);
+                wait(false);
+                if(publish && !ok) return confirm("error");
                 type("");
                 rate(0);
                 write(false);
                 sort(true);
-                confirm(true);
+                confirm(publish ? "public" : "local");
+                setPublish(false);
               }}
             >
               <div className="reviewStars">
@@ -228,14 +239,18 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
                   )}
                 />
               </label>
-              <button disabled={!score && !note.trim()} className="primary">
+              {(review.cloud.snapshot || publish) && <label>
+                <input type="checkbox" checked={publish} onChange={e=>setPublish(e.target.checked)}/>
+                {t("匿名公開星等與留言（須選星等，請勿填個資）","Publish anonymously with stars. Omit personal information.")}
+              </label>}
+              <button disabled={busy || (publish ? !score : !score && !note.trim())} className="primary">
                 {t("儲存評價", "Save review")}
               </button>
             </form>
           )}
           {sent && (
             <p role="status">
-              {t("已儲存在此瀏覽器", "Saved in this browser")}
+              {sent==="error" ? t("未確認發布，請先重新整理查看","Unable to confirm. Refresh to check.") : sent==="public" ? t("已公開","Published") : t("已儲存在此瀏覽器", "Saved in this browser")}
             </p>
           )}
           <div className="tabs">
@@ -267,7 +282,7 @@ export function Reviews({ review, s, t, open, vote, post, preview = false }) {
       {ordered.slice(0, preview ? 2 : undefined).map((r) => (
         <div className="reviewItem" key={r.key}>
           <small>
-            {r.demo
+            {r.shared ? t("公開評價","Public review") : r.demo
               ? t("模擬留言", "Demo review")
               : r.comment
                 ? t("我的留言", "My comment")

@@ -7,7 +7,7 @@ import { sampleEntries } from "./sampleUsage.js";
 import "./usage.css";
 
 // The semester report for the administration, filled from the entries.
-export default function Report({ t, entries, back }) {
+export default function Report({ stats, t, entries, back }) {
   const [sample, show] = useState(!entries.length);
   const all = useMemo(() => (sample ? sampleEntries() : entries), [sample, entries]);
   const terms = [...new Set(all.map((e) => semesterOf(e.at)))].sort().reverse();
@@ -128,6 +128,10 @@ export default function Report({ t, entries, back }) {
           </select>
         )}
       </div>
+      {stats && <section><h2>{t("雲端報到次數 · 累計（僅含同意分享者）","Cloud check-ins · All time, opted in")}</h2>
+        {spaces.map(s=>stats[s.id] ? <p key={s.id}>{t(...s.name)} · {stats[s.id]}</p> : null)}
+        {!Object.keys(stats).length && t("尚無報到","No check-ins yet")}
+      </section>}
       <h1>{t("校園休憩與安全報告", "Campus Rest and Safety Report")}</h1>
       <p className="reportTerm">
         {t(term.replace("-", " 學年度第 ") + " 學期", "Semester " + term)}
@@ -135,7 +139,7 @@ export default function Report({ t, entries, back }) {
       <p className="reportNote" role="status">
         {sample
           ? t("範例資料。所有數字皆為模擬，尚未蒐集真實學生資料。", "Sample data. All figures are simulated. No real student data has been collected.")
-          : t("只包含這支手機的測試紀錄，未上傳。", "Test entries from this phone only. Nothing has been uploaded.")}
+          : t("下方學期報表僅統計這支手機的紀錄。", "The semester breakdown below is local to this phone.")}
       </p>
       <dl className="figures">
         {[

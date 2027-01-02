@@ -24,7 +24,7 @@ const write = (usage) => {
 export const readUsage = read;
 // Turning sharing off also deletes what was counted on this device.
 export const setSharing = (share) =>
-  write({ share, entries: share ? read().entries : [] });
+  write({ share, cloudOptIn:share, entries: share ? read().entries : [] });
 
 // Taiwan date and hour, such as "2026-12-15T13". No minutes.
 export const hourOf = (ms) => new Date(ms + 8 * 3600000).toISOString().slice(0, 13);

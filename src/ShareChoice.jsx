@@ -29,8 +29,8 @@ export default function ShareChoice({ t, share, choose }) {
       </div>
       <small>
         {t(
-          "不分享也能使用所有功能，之後可在選單中更改。測試版：統計目前只存在這支手機。",
-          "Everything works either way, and you can change it in the menu. Test version: counts stay on this phone for now.",
+          "同意後，新報到的空間代碼、時間及匿名帳號會存入雲端以累計次數。關閉後停止新增，既有次數保留。其他統計僅存手機。",
+          "Opting in stores new check-ins (room, timestamp and anonymous account ID) in the cloud. Opting out stops future uploads. Prior counts remain. Other statistics stay local.",
         )}
       </small>
     </div>

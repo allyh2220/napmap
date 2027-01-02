@@ -1,3 +1,4 @@
+import {useCloud} from "./cloud";
 import { bookings, dayNumber, dayString } from "./events";
 import { gardenReminder } from "./SafetyAlert";
 import { reviewData, Reviews } from "./Reviews";
@@ -88,7 +89,13 @@ function App() {
     day = new Date(dateIndex * 86400000).getUTCDay(),
     upcoming = bookings(date, minute),
     h = minute / 60;
-  const list = data.spaces
+  const cloud = useCloud(!home && !!profile, data.visit, profile?.animal);
+  const list = data.spaces.map(a => {
+    const others = cloud.snapshot?.visits.filter(v => v.room === a.id) || [];
+    if (!others.length) return a;
+    return {...a, others, free:a.free == null ? null : Math.max(0,a.free-others.length),
+      people:(a.people ?? 0)+others.length};
+  })
       .filter(
         (a) =>
           a.floor !== 2 &&
@@ -105,6 +112,8 @@ function App() {
       ? t("規劃設計大樓", "Planning & Design") + " " + f + "F"
       : t("榕園", "Banyan Garden");
   const change = (d) => {
+    if (share && readUsage().cloudOptIn && d.visit && d.visit.id !== data.visit?.id && cloud.snapshot)
+      cloud.send("stats",{place:d.visit.id});
     repository.save(d);
     set(d);
   };
@@ -183,10 +192,15 @@ function App() {
     pick(i);
     open("detail");
   }
-  function save({ reviewIn, rows, next, remaining, blocked, ...a }, r) {
+  function save({ others, reviewIn, rows, next, remaining, blocked, ...a }, r) {
     if (!r.safety && a.seats != null && a.free != null) {
       a.people = a.seats - a.free;
       a.seen = Date.now();
+    }
+    if (others?.length) {
+      const original = data.spaces.find(b=>b.id===a.id);
+      a.free = r.safety ? original.free : a.free == null ? null : Math.min(a.seats ?? Infinity,a.free+others.length);
+      a.people = r.safety ? original.people : a.people == null ? null : Math.max(0,a.people-others.length);
     }
     change({
       ...data,
@@ -198,8 +212,10 @@ function App() {
     close();
     select(a.id, false);
   }
-  const review = s ? reviewData(data, s, t) : null;
-  const vote = (key) =>
+  const review = s ? reviewData(data, s, t, cloud) : null;
+  const vote = (key) => cloud.snapshot && review.items.some(r=>r.key===key && (r.demo || r.shared))
+    ? cloud.send(cloud.snapshot.likes[key]?.[1] ? "unlike":"like",{target:key})
+    :
     change({ ...data, likes: { ...data.likes, [key]: !data.likes?.[key] } });
   const titles = {
     reviews: t("評價與留言", "Reviews"),
@@ -285,7 +301,7 @@ function App() {
       {home ? (
         <Welcome step={-1} t={t} role={role} go={() => visit("campus")} />
       ) : screen === "report" ? (
-        <Report t={t} entries={readUsage().entries} back={() => visit("campus")} />
+        <Report stats={cloud.snapshot?.stats} t={t} entries={readUsage().entries} back={() => visit("campus")} />
       ) : screen === "campus" ? (
         <CampusMap
           t={t}
@@ -596,7 +612,8 @@ function App() {
           {modal === "reviews" && (
             <Reviews
               {...{ s, t, review, vote }}
-              post={(r) => {
+              post={(r, publish) => {
+                if (publish) return cloud.send("review",{place:s.id,stars:r.score,message:r.note});
                 change({ ...data, reports: [r, ...data.reports] });
                 countFeedback(r);
               }}
