@@ -1,3 +1,4 @@
+import { storage } from "./demo.js";
 // Anonymous counts for the semester report. An entry holds what happened,
 // where, and the hour. Never a name, avatar, faculty, location or free text.
 // Entries stay on this device until the team connects a shared database.
@@ -8,14 +9,14 @@ const key = "napmap-usage";
 const empty = { share: null, entries: [] };
 const read = () => {
   try {
-    return { ...empty, ...JSON.parse(localStorage.getItem(key)) };
+    return { ...empty, ...JSON.parse(storage.getItem(key)) };
   } catch {
     return empty;
   }
 };
 const write = (usage) => {
   try {
-    localStorage.setItem(key, JSON.stringify(usage));
+    storage.setItem(key, JSON.stringify(usage));
   } catch {
     // Private mode or full storage: skip counting.
   }

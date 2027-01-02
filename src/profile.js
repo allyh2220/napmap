@@ -1,9 +1,10 @@
+import { storage } from "./demo.js";
 // The student's own settings: animal, faculty and nap needs.
 // Kept on this device only.
 const key = "napmap-profile";
 export const readProfile = () => {
   try {
-    const p = JSON.parse(localStorage.getItem(key));
+    const p = JSON.parse(storage.getItem(key));
     // Needs were once stored as words ("cool"); only numbers count now.
     return (
       p && {
@@ -19,7 +20,7 @@ export const readProfile = () => {
 };
 export const saveProfile = (p) => {
   try {
-    localStorage.setItem(key, JSON.stringify(p));
+    storage.setItem(key, JSON.stringify(p));
   } catch {
     // Private mode: the choice lasts until the page closes.
   }

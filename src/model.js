@@ -1,7 +1,8 @@
+import { storage } from "./demo.js";
 import spaces from "./spaces.json";
 export const repository = {
   load: () => {
-    const saved = JSON.parse(localStorage.getItem("hr1"));
+    const saved = JSON.parse(storage.getItem("hr1"));
     if (!saved) return { spaces, reports: [], sessions: [] };
     return {
       ...saved,
@@ -46,7 +47,7 @@ export const repository = {
       ],
     };
   },
-  save: (data) => localStorage.setItem("hr1", JSON.stringify(data)),
+  save: (data) => storage.setItem("hr1", JSON.stringify(data)),
 };
 export const allowed = (s, role) => s.access === "all" || role === "icid";
 const withinHours = (s, h, m) =>

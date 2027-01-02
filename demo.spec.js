@@ -1,0 +1,25 @@
+import { test, expect } from "@playwright/test";
+import { signIn, openCampus } from "./helpers.js";
+test.use({channel:"chrome",viewport:{width:390,height:650}});
+test("demo starts fresh without replacing the usual profile", async ({page})=>{
+  const url = process.env.NAPMAP_URL || "http://127.0.0.1:5173/";
+  await signIn(page);
+  await page.goto(url+"?demo=1");
+  const next=page.locator(".stepNext");
+  await expect(next).toBeDisabled();
+  await page.locator(".animals button").last().click();
+  await next.click();
+  await page.getByRole("button",{name:"管理學院",exact:true}).click();
+  await next.click();
+  await next.click();
+  await page.getByRole("button",{name:"不分享"}).click();
+  await next.click();
+  await expect(page.locator(".onboarding")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".animals button")).toHaveCount(5);
+  await expect(next).toBeDisabled();
+  await page.goto(url);
+  await openCampus(page);
+  await expect(page.locator('[data-place="pd"]')).toBeVisible();
+  await expect(page.locator(".onboarding")).toHaveCount(0);
+});
